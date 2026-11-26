@@ -70,7 +70,7 @@ export default function EnquiryForm({
     setStatus("sending");
     setServerError("");
     try {
-      const res = await fetch("/api/enquiry", {
+      const res = await fetch(process.env.NEXT_PUBLIC_ENQUIRY_ENDPOINT || "/api/enquiry", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({

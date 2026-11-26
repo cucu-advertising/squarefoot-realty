@@ -11,3 +11,6 @@ tests/screens
 preview-v3
 *.zip
 *.patch
+.next-static
+out
+hostinger-upload

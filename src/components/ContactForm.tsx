@@ -1,11 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { enquiryOptionValues } from "@/lib/projects";
 import EnquiryForm from "./EnquiryForm";
 import { Mark } from "./Logo";
 
-export default function ContactForm({ project = "" }: { project?: string }) {
+export default function ContactForm() {
   const [done, setDone] = useState(false);
+  // "Enquire now" buttons link to /contact?project=<slug>; pre-select that project.
+  const [project, setProject] = useState("");
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("project");
+    if (q && enquiryOptionValues.has(q)) setProject(q);
+  }, []);
   if (done) {
     return (
       <div className="success" role="status">

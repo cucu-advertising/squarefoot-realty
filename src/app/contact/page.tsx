@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import ContactForm from "@/components/ContactForm";
 import { site, telHref, waHref } from "@/lib/site";
-import { enquiryOptionValues } from "@/lib/projects";
 
 export const metadata: Metadata = {
   title: "Contact Squarefoot Realty | Hyderabad",
@@ -9,10 +8,10 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
 };
 
-export default async function Contact({ searchParams }: { searchParams: Promise<{ project?: string | string[] }> }) {
+// Static page: the project in ?project=… is picked up in the browser by ContactForm, so the page
+// also works as a plain file on ordinary hosting.
+export default function Contact() {
   const c = site.contact;
-  const q = (await searchParams).project;
-  const project = typeof q === "string" && enquiryOptionValues.has(q) ? q : "";
   return (
     <>
       <section id="form" className="section s-sand contact-page" data-head="light" aria-labelledby="contact-title">
@@ -27,7 +26,7 @@ export default async function Contact({ searchParams }: { searchParams: Promise<
         </div>
         <div className="container contact">
           <div className="contact__form" data-reveal="fade">
-            <ContactForm project={project} />
+            <ContactForm />
           </div>
           <aside className="contact__aside" aria-label="Contact details" data-reveal="fade" data-delay="0.1">
             <dl>

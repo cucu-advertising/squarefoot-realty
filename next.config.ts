@@ -7,6 +7,23 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 ];
 
+/**
+ * STATIC_EXPORT=1 builds plain files for ordinary web hosting (Hostinger public_html): no Node
+ * server, so no API routes, no image optimisation and no server headers (.htaccess sets those).
+ * See scripts/build-hostinger.mjs.
+ */
+const staticExport = process.env.STATIC_EXPORT === "1";
+
+const staticConfig: NextConfig = {
+  poweredByHeader: false,
+  output: "export",
+  distDir: ".next-static",
+  trailingSlash: true,
+  images: { unoptimized: true },
+  // Own type-check scope, so leftovers of a normal build/dev run in .next are not checked.
+  typescript: { tsconfigPath: "tsconfig.static.json" },
+};
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
@@ -23,4 +40,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default staticExport ? staticConfig : nextConfig;

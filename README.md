@@ -28,6 +28,21 @@ BASE=http://localhost:3000 node tests/e2e.mjs          # 119 functional, securit
 node tests/screens.mjs http://localhost:3000            # full-page screenshots → tests/screens
 ```
 
+## Hosting on Hostinger (or any ordinary PHP hosting)
+
+The site can also be built as plain files for a normal `public_html`, with no Node.js server:
+
+```bash
+npm run build:hostinger                         # uses https://sftrealty.in
+SITE_URL=https://www.example.in npm run build:hostinger
+```
+
+This writes `hostinger-upload/`. Upload everything inside it (including `.htaccess`) to `public_html`. In this version:
+
+- the contact form posts to `enquiry.php` (same validation and spam protection as `/api/enquiry`). Each enquiry is saved to `website-enquiries/enquiries.csv` **next to** `public_html`, outside the website, and emailed when the two settings at the top of `enquiry.php` (`$SEND_TO`, `$SEND_FROM`) are filled in;
+- images are resized once at build time (there is no image optimiser on plain hosting);
+- the gated-brochure download API is not included (nothing on the site links to it).
+
 **Hosting.** This needs a Node.js host (Vercel, Render, or a VPS running `next start`), not static hosting, because the enquiry API and brochure gating run on the server. On serverless hosts the local leads file does not persist, so configure the webhook or SMTP destination.
 
 ## Where things live

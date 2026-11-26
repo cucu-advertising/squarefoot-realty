@@ -2,6 +2,9 @@ import type { MetadataRoute } from "next";
 import { site } from "@/lib/site";
 import { pageProjects } from "@/lib/projects";
 
+// Generated once at build time (also required for the static Hostinger build).
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
   const pages = ["", "/about", "/projects", "/contact", "/privacy"].map((p) => ({
