@@ -186,7 +186,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 </h2>
               </div>
               <p className="head-row__side muted t-small" data-reveal="fade">
-                Swipe, use the arrows or tap to expand. Artist&apos;s impressions.
+                Artist&apos;s impressions.
               </p>
             </div>
             <FocusGallery images={p.gallery} credit={p.name} />
@@ -294,9 +294,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                   {p.slug === "the-square" ? "Planned to the square foot." : p.slug === "squarefoot-origin" ? "Three floors, four bedrooms." : p.slug === "the-urban-ranch" ? "Three villa types, East or West facing." : "Typical floor plan."}
                 </h2>
               </div>
-              <p className="head-row__side muted t-small" data-reveal="fade">
-                {p.slug === "squarefoot-origin" ? "East facing villa plans. Tap a plan to expand and zoom." : "Tap a plan to expand and zoom."}
-              </p>
+              {p.slug === "squarefoot-origin" && (
+                <p className="head-row__side muted t-small" data-reveal="fade">
+                  East facing villa plans.
+                </p>
+              )}
             </div>
             <FloorPlans plans={p.plans} />
           </div>

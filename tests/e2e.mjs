@@ -159,7 +159,8 @@ const toY = (page, y) => page.evaluate((y) => (window.__lenis ? window.__lenis.s
   // Floor plan tabs + lightbox
   await page.getByRole("tab", { name: /Type 02/ }).click();
   check("Floor-plan tab switches", (await page.locator("#plan-panel img").getAttribute("alt"))?.includes("Type 02"));
-  await page.getByRole("button", { name: /Expand plan/ }).click();
+  check("Floor plans need no 'tap to expand' line", (await page.getByText(/Tap a plan to expand/).count()) === 0);
+  await page.locator("#plan-panel .plans__img").click();
   const lb = page.getByRole("dialog", { name: "Floor plan viewer" });
   await lb.waitFor();
   await lb.getByRole("button", { name: "Zoom in" }).click();
@@ -178,8 +179,7 @@ const toY = (page, y) => page.evaluate((y) => (window.__lenis ? window.__lenis.s
   await page.keyboard.press("Escape");
 
   // Map click-to-load
-  await page.getByRole("button", { name: "Load map" }).click();
-  check("Map loads on request", (await page.locator(".map iframe").count()) === 1);
+  check("Map shows directly (no Load map button)", (await page.locator(".map iframe").count()) === 1 && (await page.getByRole("button", { name: "Load map" }).count()) === 0);
 
   // Pinned exploration on a project page: the rail jumps to a view
   await page.locator(".explore").scrollIntoViewIfNeeded();
@@ -194,6 +194,9 @@ const toY = (page, y) => page.evaluate((y) => (window.__lenis ? window.__lenis.s
   await page.locator("#nav-projects").getByRole("link", { name: /Challa Elite/ }).click();
   await page.waitForURL("**/projects/challa-elite");
   check("Nav dropdown navigates to project", page.url().endsWith("/projects/challa-elite"));
+  await sleep(600);
+  check("Projects dropdown closes after choosing a project", (await page.locator("#nav-projects").evaluate((el) => getComputedStyle(el).visibility)) === "hidden");
+  check("Feature cards use the logo yellow, not black", (await page.locator(".fcard").first().evaluate((el) => getComputedStyle(el).backgroundColor)) === "rgb(254, 204, 0)");
   check("Active nav indicator", (await page.locator(".nav a[aria-current='page']").first().innerText()).toUpperCase().includes("PROJECTS"));
   await page.goBack();
   await page.waitForURL(BASE + "/");
@@ -300,6 +303,7 @@ const toY = (page, y) => page.evaluate((y) => (window.__lenis ? window.__lenis.s
   const footer = page.locator("footer");
   check("Footer lists Trans Arcade", (await footer.getByRole("link", { name: "Trans Arcade" }).count()) === 1);
   check("Footer has no RERA number", !/RERA No/.test(await footer.innerText()));
+  check("Only one 'Enquire now' at the end of the page (none in the footer)", (await footer.getByRole("link", { name: /Enquire now/ }).count()) === 0);
   check("Back to top is a bold button", (await footer.locator(".footer__totop").evaluate((el) => +getComputedStyle(el).fontWeight)) >= 600);
 
   // Contact form

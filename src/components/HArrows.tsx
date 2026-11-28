@@ -101,7 +101,7 @@ export default function HArrows({ tone = "dark", numbers = false }: { tone?: "da
   return (
     <div ref={ref} className={`harrows harrows--${tone}`}>
       <span className="harrows__hint" aria-hidden>
-        {pinned ? "Scroll" : "Swipe"} <i>→</i>
+        {pinned ? "Scroll" : "Swipe"}
       </span>
       <nav className={`seqnav seqnav--${tone}`} aria-label="Slide">
         <button type="button" className="seqnav__arrow" aria-label="Previous" disabled={edge.start} onClick={() => go(-1)}>

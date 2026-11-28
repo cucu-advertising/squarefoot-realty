@@ -24,7 +24,6 @@ export default function FocusGallery({ images, credit }: { images: Img[]; credit
       <div
         className="focus__main"
         data-reveal="mask"
-        data-cursor="Expand"
         onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
         onTouchEnd={(e) => {
           if (touchX.current === null) return;
@@ -38,7 +37,12 @@ export default function FocusGallery({ images, credit }: { images: Img[]; credit
             <Image src={img.src} alt={img.alt} fill sizes="(max-width: 899px) 100vw, 72vw" quality={80} priority={false} />
           </div>
         ))}
-        <button type="button" className="focus__open" aria-label={`View larger: ${images[i].caption ?? images[i].alt}`} onClick={() => setOpen(true)} />
+        <span className="zoom-badge" aria-hidden>
+          <svg viewBox="0 0 16 16">
+            <path d="M9 1h6v6M15 1L9 7M7 15H1V9M1 15l6-6" fill="none" stroke="currentColor" strokeWidth="1.4" />
+          </svg>
+        </span>
+        <button type="button" className="focus__open" data-cursor="Expand" aria-label={`View larger: ${images[i].caption ?? images[i].alt}`} onClick={() => setOpen(true)} />
       </div>
       <div className="focus__side">
         <button type="button" className="focus__next" onClick={() => go(i + 1)} aria-label={`Next image: ${next.caption ?? next.alt}`}>

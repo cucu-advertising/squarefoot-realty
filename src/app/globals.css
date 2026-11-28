@@ -198,6 +198,8 @@ html.motion:not(.no-preload) .preloader { display: flex; position: fixed; inset:
 .nav__drop.is-open .nav__chev svg, .nav__drop:hover .nav__chev svg { transform: rotate(180deg); }
 .nav__panel { position: absolute; top: calc(100% + 6px); right: -40px; width: 420px; padding: 8px; border-radius: var(--radius); background: var(--paper); color: var(--ink); box-shadow: 0 30px 80px -30px rgba(26, 26, 24, 0.45), 0 0 0 1px var(--line); opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity var(--t-ui), transform var(--t-med) var(--ease), visibility 0s linear var(--t-ui); }
 .nav__drop:hover .nav__panel, .nav__drop:focus-within .nav__panel, .nav__drop.is-open .nav__panel { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.nav__drop.is-shut .nav__panel { opacity: 0; visibility: hidden; transform: translateY(8px); transition-delay: 0s; }
+.nav__drop.is-shut .nav__chev svg { transform: none; }
 .nav__panel a { display: grid; grid-template-columns: 72px 1fr; gap: 14px; align-items: center; padding: 8px; border-radius: 10px; }
 .nav__panel a:hover { background: var(--sand); }
 .nav__thumb { position: relative; width: 72px; height: 52px; border-radius: 8px; overflow: hidden; background: var(--sand-2); display: grid; place-items: center; }
@@ -540,7 +542,7 @@ html.pin .closing__frame { position: absolute; left: 50%; top: 50%; width: 100vw
 /* ---- Project page: split card slides ---- */
 .slides { background: var(--sand); }
 .slides__card { border-radius: var(--radius); overflow: hidden; position: relative; }
-.slides__text { background: var(--ink-2); color: var(--paper); padding: clamp(24px, 3vw, 44px); display: flex; flex-direction: column; justify-content: space-between; gap: var(--sp-4); }
+.slides__text { background: var(--sun); color: var(--ink); --ring-c: var(--ink); padding: clamp(24px, 3vw, 44px); display: flex; flex-direction: column; justify-content: space-between; gap: var(--sp-4); }
 .slides__text--light { background: var(--paper); color: var(--ink); }
 .slides__img { background: var(--ink-2); }
 .slides__img img { object-fit: cover; }
@@ -629,6 +631,10 @@ html.pin .slides__item:nth-child(even) .slides__text { order: 2; }
 .plans__facts { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: var(--f-small); color: #5c5850; }
 .plans__facts li { display: flex; align-items: center; gap: 22px; }
 .plans__facts li + li::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--red); }
+/* Touch screens have no hover label: a small expand badge marks images that open full screen. */
+.zoom-badge { display: none; position: absolute; z-index: 3; right: 12px; bottom: 12px; width: 38px; height: 38px; border-radius: 50%; place-items: center; color: var(--paper); background: rgba(20, 19, 17, 0.6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); pointer-events: none; }
+.zoom-badge svg { width: 14px; }
+@media (hover: none) { .zoom-badge { display: grid; } }
 .plans__zoom { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: var(--f-link); font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; }
 .plans__stage--tall { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); background: var(--paper); }
 .plans__stage--tall .plans__img { background: #696969; display: grid; place-items: center; padding: clamp(12px, 2vw, 32px); }
@@ -661,11 +667,6 @@ html.pin .slides__item:nth-child(even) .slides__text { order: 2; }
 @media (max-width: 899px) { .loc__text, .loc__map { grid-column: 1 / -1; } }
 .map { position: relative; aspect-ratio: 4 / 3; background: var(--sand-2); border-radius: var(--radius); overflow: hidden; }
 .map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: grayscale(0.4) sepia(0.12); }
-.map__placeholder { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; }
-.map__placeholder > * { position: relative; }
-.map__grid { position: absolute !important; inset: 0; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 56px 56px; }
-.map__pin { width: 22px; height: 22px; background: var(--red); }
-.map__pin::after { content: ""; position: absolute; right: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: var(--sun); mix-blend-mode: multiply; }
 .map__note { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 0.78rem; color: var(--muted); }
 
 /* ---- Next project ---- */
@@ -679,7 +680,7 @@ html.pin .slides__item:nth-child(even) .slides__text { order: 2; }
 .tag { display: inline-flex; align-items: center; padding: 7px 14px; border-radius: 999px; background: var(--paper); color: var(--ink); font-size: var(--f-label); font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; }
 /* Feature cards: standout features for projects without per-feature renders */
 .fcards { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 10px; }
-.fcard { border-radius: var(--radius); padding: clamp(22px, 2.6vw, 40px); min-height: clamp(280px, 34vw, 440px); display: flex; flex-direction: column; justify-content: space-between; gap: var(--sp-4); background: var(--ink-2); color: var(--paper); }
+.fcard { border-radius: var(--radius); padding: clamp(22px, 2.6vw, 40px); min-height: clamp(280px, 34vw, 440px); display: flex; flex-direction: column; justify-content: space-between; gap: var(--sp-4); background: var(--sun); color: var(--ink); }
 .fcard:nth-child(3n + 2) { background: var(--paper); color: var(--ink); }
 .fcard:nth-child(3n + 3) { background: var(--red); color: var(--ink); }
 .fcard__n { font-size: var(--f-label); letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.7; }

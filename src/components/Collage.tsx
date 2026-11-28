@@ -53,7 +53,7 @@ export default function Collage({ label, title, line, images }: { label: string;
             </span>
             <span className="collage__btns">
               <span className="harrows__hint" aria-hidden>
-                Scroll <i>→</i>
+                Scroll
               </span>
               <SeqNav n={n} current={k} onGo={go} tone="dark" label="Images" />
             </span>

@@ -30,7 +30,7 @@ export default function Slides({ items, fallbackImage, brandRed }: { items: High
           return (
             <article key={h.title} className="slides__item">
               <div className={`slides__card slides__text ${i % 2 ? "slides__text--light" : ""}`}>
-                <SeqNav n={n} current={i} onGo={go} tone={i % 2 ? "light" : "dark"} label="Features" />
+                <SeqNav n={n} current={i} onGo={go} tone="light" label="Features" />
                 <div>
                   <h3 className="t-h2">{h.title}</h3>
                   <p className="t-lead" style={{ marginTop: "var(--sp-2)", opacity: 0.85, maxWidth: "32ch" }}>

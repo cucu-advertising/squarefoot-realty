@@ -23,6 +23,8 @@ export default function Header() {
   const [dark, setDark] = useState(true);
   const [onRed, setOnRed] = useState(false);
   const [dropOpen, setDropOpen] = useState(false);
+  // After a pick, keep the panel shut even though the pointer is still over it (until it leaves).
+  const [dropShut, setDropShut] = useState(false);
   const lastY = useRef(0);
   const headerRef = useRef<HTMLElement>(null);
 
@@ -101,8 +103,11 @@ export default function Header() {
               item.href === "/projects" ? (
                 <div
                   key={item.href}
-                  className={`nav__drop ${dropOpen ? "is-open" : ""}`}
-                  onMouseLeave={() => setDropOpen(false)}
+                  className={`nav__drop ${dropOpen ? "is-open" : ""} ${dropShut ? "is-shut" : ""}`}
+                  onMouseLeave={() => {
+                    setDropOpen(false);
+                    setDropShut(false);
+                  }}
                   onKeyDown={(e) => e.key === "Escape" && setDropOpen(false)}
                 >
                   <Link href={item.href} className="nav__link" aria-current={isActive(item.href) ? "page" : undefined}>
@@ -118,7 +123,16 @@ export default function Header() {
                       const img = p.cover ?? p.hero;
                       const red = !img && p.status !== "upcoming";
                       return (
-                        <Link key={p.slug} href={`/projects/${p.slug}`} aria-current={pathname === `/projects/${p.slug}` ? "page" : undefined}>
+                        <Link
+                          key={p.slug}
+                          href={`/projects/${p.slug}`}
+                          aria-current={pathname === `/projects/${p.slug}` ? "page" : undefined}
+                          onClick={(e) => {
+                            setDropOpen(false);
+                            setDropShut(true);
+                            e.currentTarget.blur();
+                          }}
+                        >
                           <span className={`nav__thumb ${red ? "nav__thumb--red" : !img ? "nav__thumb--ink" : ""}`}>
                             {img ? <Image src={img.src} alt="" fill sizes="72px" /> : <Mark onRed={red} />}
                           </span>

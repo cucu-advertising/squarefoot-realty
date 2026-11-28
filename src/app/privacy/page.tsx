@@ -46,7 +46,8 @@ export default function Privacy() {
           </p>
           <h2>Cookies</h2>
           <p>
-            We do not use tracking or advertising cookies. Maps load from Google only when you choose to load them.
+            We do not use tracking or advertising cookies. Project pages show a map from Google Maps, which is subject to Google&apos;s own
+            privacy policy.
           </p>
         </div>
       </div>

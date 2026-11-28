@@ -34,7 +34,12 @@ export default function FloorPlans({ plans }: { plans: FloorPlan[] }) {
         </div>
       )}
       <div className={`plans__stage ${tall ? "plans__stage--tall" : ""}`} role={plans.length > 1 ? "tabpanel" : undefined} id="plan-panel" aria-labelledby={plans.length > 1 ? `plan-tab-${active}` : undefined}>
-        <button type="button" className="plans__img" onClick={() => setOpen(true)} aria-label={`Open ${plan.label} plan full screen`}>
+        <button type="button" className="plans__img" data-cursor="Expand" onClick={() => setOpen(true)} aria-label={`Open ${plan.label} plan full screen`}>
+          <span className="zoom-badge" aria-hidden>
+            <svg viewBox="0 0 16 16">
+              <path d="M9 1h6v6M15 1L9 7M7 15H1V9M1 15l6-6" fill="none" stroke="currentColor" strokeWidth="1.4" />
+            </svg>
+          </span>
           <Image key={plan.image.src} src={plan.image.src} alt={plan.image.alt} width={plan.image.width} height={plan.image.height} sizes={tall ? "(min-width: 900px) 640px, 100vw" : "(max-width: 1560px) 100vw, 1560px"} quality={80} />
         </button>
         <div className="plans__bar">
@@ -51,12 +56,6 @@ export default function FloorPlans({ plans }: { plans: FloorPlan[] }) {
               <li key={f}>{f}</li>
             ))}
           </ul>
-          <button type="button" className="plans__zoom" onClick={() => setOpen(true)}>
-            Expand plan
-            <svg viewBox="0 0 16 16" width="14" aria-hidden>
-              <path d="M9 1h6v6M15 1L9 7M7 15H1V9M1 15l6-6" fill="none" stroke="currentColor" strokeWidth="1.4" />
-            </svg>
-          </button>
         </div>
       </div>
       {open && (

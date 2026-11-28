@@ -18,7 +18,7 @@ export default function Cursor() {
       const t = (el as HTMLElement | null)?.closest<HTMLElement>("[data-cursor]");
       // Buttons and links inside a card keep their own hover; the label steps aside.
       const own = (el as HTMLElement | null)?.closest("button, a:not([data-cursor])");
-      const l = t && !(own && t.contains(own)) ? (t.dataset.cursor ?? null) : null;
+      const l = t && !(own && own !== t && t.contains(own)) ? (t.dataset.cursor ?? null) : null;
       setLabel(l);
       if (l) setShown(l);
     };

@@ -13,9 +13,6 @@ export default function Footer() {
       <div className="footer__card">
         <div className="footer__top">
           <LogoHorizontal />
-          <Link href="/contact" className="label">
-            Enquire now ↗
-          </Link>
         </div>
         <div className="footer__mid">
           <div>
