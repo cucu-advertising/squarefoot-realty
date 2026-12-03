@@ -11,6 +11,8 @@ export interface ReelCard {
   size: "a" | "b" | "c" | "t" | "x";
   /** Lines listed on an information card. */
   info?: string[];
+    /** Extra lines under the facts, each on its own line (RERA number, Completed · OC received). */
+  lines?: string[];
 }
 
 /** Horizontal reel. Desktop: pinned and driven by vertical scroll. Touch: native swipe with snap. */
@@ -38,6 +40,11 @@ export default function Reel({ intro, cards, id }: { intro: React.ReactNode; car
                     <h3>{c.project.name}</h3>
                     <p className="reel__loc">{c.caption}</p>
                     {c.info && c.info.length > 0 && <p className="reel__facts">{c.info.join("  ·  ")}</p>}
+                                        {c.lines?.map((line) => (
+                      <p key={line} className="reel__line">
+                        {line}
+                      </p>
+                    ))}
                   </div>
                 </div>
               ) : (

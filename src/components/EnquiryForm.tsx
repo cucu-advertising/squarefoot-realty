@@ -146,7 +146,7 @@ export default function EnquiryForm({
             <option value="" disabled>
               Choose one
             </option>
-            {enquiryOptions.map((o) => (
+                        {enquiryOptions.filter((o) => !o.hidden || o.value === values.project).map((o) => (
               <option key={o.value} value={o.value}>
                 {o.label}
               </option>

@@ -8,7 +8,7 @@ import { LogoHorizontal, Mark } from "./Logo";
 import { EnquireButton } from "./Enquiry";
 import { Roll } from "./ui";
 import { site } from "@/lib/site";
-import { pageProjects } from "@/lib/projects";
+import { menuHref, menuProjects, menuStatus } from "@/lib/projects";
 
 /**
  * Minimal bar (wordmark left, navigation right). Its colour follows whatever is directly
@@ -92,7 +92,7 @@ export default function Header() {
 
   return (
     <>
-      <header ref={headerRef} className={`header ${onDark ? "on-dark" : ""} ${solid && !menu ? "is-solid" : ""} ${hidden && !menu ? "is-hidden" : ""}`}>
+      <header ref={headerRef} className={`header ${onDark ? "on-dark" : ""} ${solid && !menu ? "is-solid" : ""} ${hidden && !menu ? "is-hidden" : ""} ${menu ? "is-menu" : ""}`}>
         <div className="container header__inner">
           <Link href="/" className="header__logo" aria-label="Squarefoot Realty home">
             <LogoHorizontal onRed={onRed && !menu} />
@@ -119,13 +119,13 @@ export default function Header() {
                     </svg>
                   </button>
                   <div className="nav__panel" id="nav-projects">
-                    {pageProjects.map((p) => {
+                    {menuProjects.map((p) => {
                       const img = p.cover ?? p.hero;
                       const red = !img && p.status !== "upcoming";
                       return (
                         <Link
                           key={p.slug}
-                          href={`/projects/${p.slug}`}
+                          href={menuHref(p)}
                           aria-current={pathname === `/projects/${p.slug}` ? "page" : undefined}
                           onClick={(e) => {
                             setDropOpen(false);
@@ -138,10 +138,9 @@ export default function Header() {
                           </span>
                           <span>
                             <strong>{p.name}</strong>
-                            <small>
-                              {p.locationShort} · {p.status === "delivered" ? "Delivered" : p.statusLabel}
-                            </small>
+                                                        <small>{p.locationShort}</small>
                           </span>
+                          <em className={`nav__tag ${p.status === "delivered" ? "" : "nav__tag--live"}`}>{menuStatus(p)}</em>
                         </Link>
                       );
                     })}
@@ -177,12 +176,15 @@ export default function Header() {
             ))}
           </ul>
           <div className="mobile-menu__projects">
-            {pageProjects.map((p) => {
+            {menuProjects.map((p) => {
               const img = p.cover ?? p.hero;
               return (
-                <Link key={p.slug} href={`/projects/${p.slug}`} onClick={() => setMenu(false)} className={!img && p.status !== "upcoming" ? "is-red" : ""}>
+                <Link key={p.slug} href={menuHref(p)} onClick={() => setMenu(false)} className={!img && p.status !== "upcoming " ? "is-red" : ""}>
                   {img ? <Image src={img.src} alt="" fill sizes="45vw" /> : <Mark onRed={p.status !== "upcoming"} className="mobile-menu__mark" />}
-                  <span>{p.name}</span>
+                                    <span>
+                    {p.name}
+                    <small className={p.status === "delivered" ? "" : "is-live"}>{menuStatus(p)}</small>
+                  </span>
                 </Link>
               );
             })}

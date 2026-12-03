@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LogoHorizontal } from "./Logo";
+import ProjectsMap from "./ProjectsMap";
 import { site, telHref } from "@/lib/site";
 import { pageProjects, getProject } from "@/lib/projects";
 
@@ -13,6 +14,10 @@ export default function Footer() {
       <div className="footer__card">
         <div className="footer__top">
           <LogoHorizontal />
+        </div>
+                <div className="footer__map">
+          
+          <ProjectsMap />
         </div>
         <div className="footer__mid">
           <div>
@@ -49,7 +54,7 @@ export default function Footer() {
           <div>
             <h2>Contact</h2>
             <ul role="list" className="footer__list">
-              {c.office && <li style={{ whiteSpace: "pre-line" }}>{c.office}</li>}
+              
               {c.phone && (
                 <li>
                   <a href={telHref(c.phone)}>{c.phone}</a>
@@ -73,6 +78,12 @@ export default function Footer() {
               ))}
             </ul>
           </div>
+                    {c.office && (
+            <div className="footer__office">
+              <h2>Corporate office</h2>
+              <p>{c.office}</p>
+            </div>
+          )}
         </div>
         <div className="footer__legal">
           <p>

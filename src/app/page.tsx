@@ -24,11 +24,13 @@ const img = (name: string, width: number, height: number, alt: string, caption?:
 export default function Home() {
   // Collage: images from our current communities, shown in project order (The Square, The Urban
   // Ranch, Squarefoot Origin). The last item sits on top and is revealed first.
-  const collage: Img[] = [
-    { src: "/images/the-urban-ranch/aerial-dusk.jpg", width: 3840, height: 2143, alt: "The Urban Ranch from above at dusk", caption: "The Urban Ranch · At dusk" },
+        const collage: Img[] = [
     { src: "/images/squarefoot-origin/west-garden.jpg", width: 3840, height: 2160, alt: "West facing villas framed by trees at Squarefoot Origin", caption: "Squarefoot Origin · Manneguda" },
+    { src: "/images/the-urban-ranch/aerial-dusk.jpg", width: 3840, height: 2143, alt: "The Urban Ranch from above at dusk", caption: "The Urban Ranch · At dusk" },
+    { src: "/images/the-square/terrace-view.jpg", width: 3840, height: 2160, alt: "Landscaped gardens seen from a villa terrace at The Square", caption: "The Square · Kongara Kalan" },
+    { src: "/images/squarefoot-origin/west-corner.jpg", width: 3840, height: 2160, alt: "West facing villas at Squarefoot Origin", caption: "Squarefoot Origin · West facing" },
     { src: "/images/the-urban-ranch/lake-street.jpg", width: 3840, height: 2580, alt: "Villas beside a landscaped water feature at The Urban Ranch", caption: "The Urban Ranch · Kongara Kalan" },
-    img("terrace-view", 3840, 2160, "Landscaped gardens seen from a villa terrace at The Square", "The Square · Kongara Kalan"),
+        { src: "/images/the-square/Square.jpeg", width: 3840, height: 2160, alt: "The Square, Kongara Kalan", caption: "The Square · From above" },
   ];
 
 
@@ -51,7 +53,7 @@ export default function Home() {
             </EnquireButton>
           </>
         }
-        meta={["Villas · Apartments · Commercial"]}
+        meta={["Villas · Apartments · Commercial . Layouts"]}
       />
 
       {/* 02 — Brand philosophy */}
@@ -63,26 +65,38 @@ export default function Home() {
           images={collage}
         />
       </div>
-
-      <section className="section s-sand" data-head="light" aria-labelledby="who-title" style={{ paddingTop: "var(--sp-6)" }}>
-        <div className="container statement">
-          <span className="label label--dot statement__label" data-reveal="fade">
-            Who we are
-          </span>
-          <div className="statement__body">
-            <h2 id="who-title" className="t-statement" data-scrub>
-              <span className="inline-img" aria-hidden>
-                <Image src={`${SQ}/entrance.jpg`} alt="" width={160} height={70} sizes="160px" />
-              </span>
+{/* 07 — The developer */}
+      <section className="section s-sand" data-head="light" aria-labelledby="dev-title">
+        <div className="container brand">
+          <div className="brand__mark">
+            <Mark title="The Squarefoot square and sun" anim />
+          </div>
+          <div className="brand__text">
+            <span className="label label--dot" data-reveal="fade">
+              The developer
+            </span>
+                        <h2 id="dev-title" className="t-display" data-split style={{ fontSize: "var(--f-h2)" }}>
               Three decades. One conviction: a building should be as intelligent as it is beautiful.
             </h2>
-            <div className="statement__foot" data-reveal="fade">
-              <p className="t-lead muted measure">Partners from IIT, ISB and CBIT bring engineering precision and business sense to every home we build.</p>
-              <TLink href="/about">About us</TLink>
+            <p className="t-lead muted measure" data-reveal="fade">
+              A Hyderabad developer shaped by partners who have spent a generation turning lands into landmarks.
+            </p>
+            <div className="evo" data-reveal="fade">
+              <span>
+                <small>We began as</small>Sai Teja Developers
+              </span>
+              <i aria-hidden />
+              <span>
+                <small>Today we are</small>Squarefoot Realty
+              </span>
             </div>
+            <span data-reveal="fade">
+              <TLink href="/about">Our story</TLink>
+            </span>
           </div>
         </div>
       </section>
+      
 
       {/* 03 — Our projects, side by side */}
       <OurProjects label="Our projects" title="Spaces we are building." />
@@ -101,37 +115,7 @@ export default function Home() {
         }
       />
 
-      {/* 07 — The developer */}
-      <section className="section s-sand" data-head="light" aria-labelledby="dev-title">
-        <div className="container brand">
-          <div className="brand__mark">
-            <Mark title="The Squarefoot square and sun" anim />
-          </div>
-          <div className="brand__text">
-            <span className="label label--dot" data-reveal="fade">
-              The developer
-            </span>
-            <h2 id="dev-title" className="t-display" data-split>
-              A square. A sun. A bigger idea of home.
-            </h2>
-            <p className="t-lead muted measure" data-reveal="fade">
-              The square stands for stability, the sun for warmth and optimism. The same discipline and standards, under a new name.
-            </p>
-            <div className="evo" data-reveal="fade">
-              <span>
-                <small>We began as</small>Sai Teja Developers
-              </span>
-              <i aria-hidden />
-              <span>
-                <small>Today we are</small>Squarefoot Realty
-              </span>
-            </div>
-            <span data-reveal="fade">
-              <TLink href="/about">Our story</TLink>
-            </span>
-          </div>
-        </div>
-      </section>
+      
 
       {/* 08 — Closing */}
       <Closing image={img("aerial-close", 3840, 2160, "Aerial view of villas and landscaped parks at The Square")}>

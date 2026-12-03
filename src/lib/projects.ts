@@ -14,7 +14,7 @@
  * Do not add figures, approvals, prices or distances that are not in a source.
  */
 
-export type ProjectStatus = "now-unfolding" | "upcoming" | "delivered";
+export type ProjectStatus = "Ongoing" | "Completed" | "delivered";
 
 export interface Img {
   src: string;
@@ -129,7 +129,7 @@ export const projects: Project[] = [
     slug: "the-square",
     name: "The Square",
     hasPage: true,
-    status: "now-unfolding",
+    status: "Ongoing",
     statusLabel: "Now unfolding",
     type: "Luxury villa community",
     location: "Kongara Kalan Road, near ORR Exit-13, Adibatla, Hyderabad",
@@ -624,16 +624,27 @@ export const pageProjects = projects.filter((p) => p.hasPage);
 export const activeProjects = projects.filter((p) => p.status !== "delivered");
 export const deliveredProjects = projects.filter((p) => p.status === "delivered");
 
+/** The header's Projects menu (desktop drop-down and phone menu): ongoing first, then completed, in the client's order. */
+export const menuProjects = ["squarefoot-origin", "the-urban-ranch", "the-square", "challa-elite", "trans-elite", "trans-arcade"]
+  .map((slug) => getProject(slug))
+  .filter((p): p is Project => Boolean(p));
+/** Projects without their own page (Trans Arcade) open the delivered list on the Projects page. */
+export const menuHref = (p: Project) => (p.hasPage ? `/projects/${p.slug}` : "/projects#delivered");
+export const menuStatus = (p: Project) => (p.status === "delivered" ? "Completed" : "Ongoing");
+
 /** Options for enquiry forms. Mirrors the dropdown in the approved copy. */
-export const enquiryOptions = [
-  { value: "the-square", label: "The Square" },
-  { value: "the-urban-ranch", label: "The Urban Ranch" },
+/** Options for enquiry forms, in the order the "I am interested in" list shows them.
+ *  Entries marked hidden are left out of that list but still accepted, so an enquiry from the
+ *  Trans Elite page (and its brochure request) keeps its project. */
+export const enquiryOptions: { value: string; label: string; hidden?: boolean }[] = [
   { value: "squarefoot-origin", label: "Squarefoot Origin villas" },
-  { value: "trans-elite", label: "Trans Elite" },
+  { value: "the-urban-ranch", label: "The Urban Ranch" },
+  { value: "the-square", label: "The Square" },
   { value: "challa-elite", label: "Challa Elite" },
   { value: "layouts-plots", label: "Layouts and plots" },
-  { value: "commercial", label: "Commercial" },
-  { value: "other", label: "Other" },
+  { value: "trans-elite", label: "Trans Elite", hidden: true },
+  { value: "commercial", label: "Commercial", hidden: true },
+  { value: "other", label: "Other", hidden: true },
 ];
 
 export const enquiryOptionValues = new Set(enquiryOptions.map((o) => o.value));

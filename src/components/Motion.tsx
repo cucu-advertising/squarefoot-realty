@@ -78,17 +78,26 @@ function collage(root: HTMLElement) {
   const head = root.querySelector(".collage__head");
   const desk = root.querySelector(".collage__desk");
   if (!items.length) return;
-  // Scattered starting composition around the title (offsets in vw/vh, rotation, scale).
-  const scatter = [
-    { x: -35, y: -24, r: -5, s: 0.9 },
-    { x: 34, y: -26, r: 4, s: 0.8 },
-    { x: -36, y: 23, r: 3, s: 0.86 },
-    { x: 35, y: 22, r: -4, s: 1 },
-    { x: 1, y: 33, r: 1, s: 0.7 },
+  // Scattered starting composition around the title: one line per image, in the same order as the
+  // image list in page.tsx (offsets in vw/vh, rotation, scale). `null` keeps that image out of the
+  // opening: it waits hidden under the others and only appears in the full-screen part.
+  // Keep the last line (the first full-screen image) visible.
+  const scatter: ({ x: number; y: number; r: number; s: number } | null)[] = [
+    { x: 34, y: -26, r: 4, s: 0.8 }, // 1st: top right
+    { x: -35, y: -24, r: -5, s: 0.9 }, // 2nd: top left
+    null, // 3rd: not in the opening
+    null, // 4th: not in the opening
+    { x: -36, y: 23, r: 3, s: 0.86 }, // 5th: bottom left
+    { x: 35, y: 22, r: -4, s: 1 }, // 6th: bottom right
   ];
+  const waiting: HTMLElement[] = [];
   items.forEach((el, i) => {
-    const p = scatter[i % scatter.length];
-    gsap.set(el, { x: () => p.x * vw(), y: () => p.y * vh(), rotation: p.r, scale: p.s, zIndex: i + 1 });
+    const p = scatter[i];
+    if (p) gsap.set(el, { x: () => p.x * vw(), y: () => p.y * vh(), rotation: p.r, scale: p.s, zIndex: i + 1 });
+    else {
+      gsap.set(el, { autoAlpha: 0, zIndex: i + 1 });
+      waiting.push(el);
+    }
   });
   const n = items.length;
   const tl = gsap.timeline({
@@ -107,6 +116,8 @@ function collage(root: HTMLElement) {
     .to(head, { opacity: 0, y: -40, duration: 0.4 }, 0.1)
     .to(items, { width: () => 88 * vw(), height: () => 80 * vh(), marginLeft: () => -44 * vw(), marginTop: () => -40 * vh(), duration: 0.6 }, 1)
     .to(desk, { opacity: 1, duration: 0.2 }, 1.45);
+  // The hidden images switch on once every image has gathered in the centre, under the top one.
+  if (waiting.length) tl.set(waiting, { autoAlpha: 1 }, 1.25);
   // Change images sideways: the top one wipes off to the left while the next pushes in from the right.
   for (let i = n - 1, k = 0; i > 0; i--, k++) {
     const at = 1.6 + k * 0.6;

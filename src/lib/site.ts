@@ -16,7 +16,10 @@ export const site = {
     phone: env(process.env.NEXT_PUBLIC_CONTACT_PHONE),
     email: env(process.env.NEXT_PUBLIC_CONTACT_EMAIL),
     whatsapp: env(process.env.NEXT_PUBLIC_CONTACT_WHATSAPP),
-    office: env(process.env.NEXT_PUBLIC_OFFICE_ADDRESS),
+        // Corporate office, as supplied by the client.
+    office:
+      env(process.env.NEXT_PUBLIC_OFFICE_ADDRESS) ??
+            "2-78/B, Beside PSR Shloka Convention, Kongara Kalan, opposite The Square (Villa\u00a0Project),\nAdibatla, Hyderabad, Telangana 501510",
     siteOffice: env(process.env.NEXT_PUBLIC_SITE_OFFICE_ADDRESS),
     hours: env(process.env.NEXT_PUBLIC_OFFICE_HOURS),
   },

@@ -28,11 +28,32 @@ const steps = [
   ["Stay", "Available long after the keys change hands."],
 ];
 
+
+// The co-founders, as supplied by the client.
+const founders = [
+  {
+    name: "Ashok Reddy Alugonda",
+    role: "Co-Founder",
+    bio: [
+      "A first-generation entrepreneur and civil engineer from CBIT, Hyderabad (1985), Ashok Reddy Alugonda has spent three decades turning lands into landmarks. Across multiple projects in South Hyderabad, his plotted layouts, apartments, commercial spaces and villas reflect an engineer's rigour and a builder's eye for detail, and have grown into neighbourhoods designed with care.",
+      "Over the years, many families and investors have placed their trust in him, and he has honoured it by delivering on the promises made. That quiet consistency remains the foundation on which Squarefoot Realty is built. Today, he continues to guide every project with the same integrity and commitment that have defined his journey from the very first layout. ",
+    ],
+  },
+  {
+    name: "Vishwateja Reddy Alugonda",
+    role: "Co-Founder",
+    bio: [
+      "With a B.Tech and M.Tech in Materials Science & Technology from IIT (BHU), Varanasi, and an MBA from the Indian School of Business, Hyderabad, Vishwateja Reddy Alugonda combines analytical depth with a strategist's eye. Five years in growth strategy and marketing, at Novartis and Swiggy, gave him a disciplined approach to building brands and leading teams, which he now brings to real estate.",
+      "Over the past five years, he has conceptualised new age living experiences and been closely involved from inception in shaping The Square, The Urban Ranch and Squarefoot Origin, all of which are now progressing steadily towards completion. He is the force behind the Squarefoot Realty brand, envisioning it as the most trusted name in crafting everything a home can be, and beyond.",
+    ],
+  },
+];
+
 export default function About() {
   return (
     <>
       <Hero
-        image={{ src: "/images/the-square/east-villa-aerial.jpg", width: 3840, height: 2160, alt: "Villa with terrace garden at The Square" }}
+        image={{ src: "/images/the-square/terrace-view.jpg", width: 3840, height: 2160, alt: "Villa with terrace garden at The Square" }}
         position="50% 45%"
         mobilePosition="45% 50%"
         label="About Squarefoot Realty"
@@ -92,9 +113,22 @@ export default function About() {
               Engineering precision. Business sense.
             </h2>
             <p className="t-lead muted measure" data-reveal="fade">
-              Alumni of IIT, ISB, CBIT and other leading institutions, with experience across IT, government service and consulting.
+                            Alumni of IIT, ISB, CBIT and other leading institutions, with experience across IT, government service and consulting.
             </p>
           </div>
+        </div>
+        <div className="container founders">
+          {founders.map((f) => (
+            <article key={f.name} className="founder" data-reveal="fade">
+              <h3 className="founder__name">{f.name}</h3>
+              <p className="founder__role">{f.role}</p>
+              <div className="founder__bio">
+                {f.bio.map((para, k) => (
+                  <p key={k}>{para}</p>
+                ))}
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 
@@ -154,13 +188,13 @@ export default function About() {
         </div>
       </section>
 
-      <Closing image={{ src: "/images/the-square/avenue.jpg", width: 3840, height: 2160, alt: "Tree-lined avenue at The Square" }}>
+      <Closing image={{ src: "/images/the-square/square2.jpg", width: 3840, height: 2160, alt: "Tree-lined avenue at The Square" }}>
         <span className="label">Talk to us</span>
         <div className="closing__row" style={{ marginTop: "var(--sp-2)" }}>
           <div>
-            <h2 className="t-hero">We will help you build it well.</h2>
+            <h2 className="t-hero">Everything and Beyond.</h2>
             <p className="t-lead" style={{ marginTop: "var(--sp-2)", maxWidth: "40ch", opacity: 0.88 }}>
-              Whatever you are building, our team is a conversation away.
+              Some buildings you live in. Some you call home.
             </p>
           </div>
           <div className="btn-row">
