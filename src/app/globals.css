@@ -678,7 +678,9 @@ html.pin .slides__item:nth-child(even) .slides__text { order: 2; }
 @media (max-width: 899px) { .loc__text, .loc__map { grid-column: 1 / -1; } }
 .map { position: relative; aspect-ratio: 4 / 3; background: var(--sand-2); border-radius: var(--radius); overflow: hidden; }
 .map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: grayscale(0.4) sepia(0.12); }
-.map__note { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 0.78rem; color: var(--muted); }
+.map__actions { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; }
+.map__note { margin-top: 10px; font-size: 0.78rem; color: var(--muted); }
+@media (max-width: 479px) { .map__actions .pill { flex: 1 1 100%; } }
 
 /* ---- Next project ---- */
 .nextp__body { position: absolute; left: 0; right: 0; bottom: 0; padding: clamp(20px, 3vw, 40px); }
@@ -823,15 +825,19 @@ html.pin .slides__item:nth-child(even) .slides__text { order: 2; }
 .fmap:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .fmap__tiles { position: absolute; inset: 0; z-index: -1; }
 .fmap__tiles img { position: absolute; max-width: none; pointer-events: none; }
-.fmap__pin { --r: 7px; position: absolute; display: flex; align-items: center; gap: 8px; transform: translate(calc(var(--r) * -1), -50%); color: var(--ink); white-space: nowrap; }
-.fmap__pin--left { flex-direction: row-reverse; transform: translate(calc(-100% + var(--r)), -50%); }
+.fmap__pin { position: absolute; width: 0; height: 0; color: var(--ink); white-space: nowrap; }
+.fmap__pin { z-index: 2; }
+.fmap__pin i { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); }
+.fmap__name { position: absolute; z-index: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 11px; border-radius: 999px; background: var(--paper); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; box-shadow: 0 6px 16px -8px rgba(26, 26, 24, 0.45); }
+.fmap__name--two { border-radius: 12px; gap: 1px; }
+.fmap__name a { color: var(--ink); line-height: 1.35; transition: color var(--t-ui); }
+.fmap__name a:hover, .fmap__name a:focus-visible { color: var(--brick); }
+.fmap-wrap.is-compact .fmap__name { padding: 0 8px; font-size: 0.656rem; letter-spacing: 0; }
+.fmap__lead { position: absolute; left: 0; top: 0; height: 1.5px; background: var(--ink); opacity: 0.55; transform-origin: 0 50%; pointer-events: none; }
 .fmap__pin i, .fmap__key i { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 3px var(--paper), 0 2px 8px rgba(26, 26, 24, 0.35); }
 .fmap__pin.is-live i, .fmap__key .is-live i { background: var(--sun); box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 3px var(--paper), 0 2px 8px rgba(26, 26, 24, 0.35); }
-.fmap__pin--airport { --r: 13px; }
 .fmap__pin--airport i { width: 26px; height: 26px; display: grid; place-items: center; background: #1a73e8; color: #fff; box-shadow: 0 0 0 3px var(--paper), 0 2px 8px rgba(26, 26, 24, 0.35); }
 .fmap__pin--airport svg { width: 16px; height: 16px; transform: rotate(45deg); }
-.fmap__pin span { padding: 6px 11px; border-radius: 999px; background: var(--paper); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.02em; box-shadow: 0 6px 16px -8px rgba(26, 26, 24, 0.45); transition: background var(--t-ui), color var(--t-ui); }
-.fmap__pin:hover span, .fmap__pin:focus-visible span { background: var(--ink); color: var(--paper); }
 .fmap__key { display: flex; flex-wrap: wrap; gap: 6px; }
 .fmap__key span { display: inline-flex; align-items: center; gap: 8px; padding: 6px 11px; border-radius: 999px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); font-size: 0.62rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
 .fmap__key i { width: 10px; height: 10px; box-shadow: none; }
@@ -843,12 +849,10 @@ html.pin .slides__item:nth-child(even) .slides__text { order: 2; }
 .fmap__hint { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(26, 26, 24, 0.45); color: var(--paper); font-size: 0.95rem; font-weight: 600; text-align: center; opacity: 0; transition: opacity 0.25s; pointer-events: none; }
 .fmap__hint.is-on { opacity: 1; }
 .fmap__credit { position: absolute; right: 8px; bottom: 6px; padding: 2px 6px; border-radius: 4px; background: rgba(247, 243, 237, 0.85); font-size: 0.65rem; color: var(--muted); }
-.fmap-wrap.is-compact .fmap__pin span { display: none; }
-.fmap__list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin-top: var(--sp-2); font-size: 0.85rem; }
-.fmap__list a { display: flex; align-items: center; gap: 8px; }
-.fmap__list i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--ink); }
-.fmap__list .is-live i { background: var(--sun); box-shadow: inset 0 0 0 1.5px var(--ink); }
-.fmap__list .is-airport i { background: #1a73e8; }
+.fmap-wrap.is-compact .fmap__pin i { width: 12px; height: 12px; }
+@media (max-width: 600px) { .fmap { height: 400px; } }
+.fmap-wrap.is-compact .fmap__pin--airport i { width: 22px; height: 22px; }
+.fmap-wrap.is-compact .fmap__pin--airport svg { width: 13px; height: 13px; }
 
 /* About: the co-founders, two cards side by side under "The minds behind it" (one above the other on phones and tablets). */
 .founders { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: var(--sp-7); }

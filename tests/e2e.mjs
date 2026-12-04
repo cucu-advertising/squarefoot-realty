@@ -150,6 +150,9 @@ const toY = (page, y) => page.evaluate((y) => (window.__lenis ? window.__lenis.s
   const heroEnquire = page.locator(".hero").getByRole("link", { name: /Enquire now/ });
   check("Hero 'Enquire now' leads to the contact page for this project", (await heroEnquire.getAttribute("href")) === "/contact?project=the-square", String(await heroEnquire.getAttribute("href")));
   check("No 'next project' section at the end of a project", (await page.locator(".nextp").count()) === 0);
+  const dir = await page.locator(".map__actions").getByRole("link", { name: "Get directions" }).getAttribute("href");
+  check("Project map offers directions to the exact site", dir === "https://www.google.com/maps/dir/?api=1&destination=17.214721%2C78.548666", String(dir));
+  check("Project map opens the site's own Google Maps pin", (await page.locator(".map__actions").getByRole("link", { name: "Open in Google Maps" }).getAttribute("href")) === "https://maps.app.goo.gl/RpviW3FwaGpFM2vx7");
   await heroEnquire.click();
   await page.waitForURL("**/contact?project=the-square");
   await sleep(1200);
@@ -390,6 +393,26 @@ for (const dev of ["iPhone 13", "Pixel 7", "iPad Mini", "iPad Pro 11 landscape"]
   const box = await page.locator(".contact__form").boundingBox();
   const vp = page.viewportSize();
   check(`${dev}: enquiry form fits viewport`, Boolean(box) && box.x >= 0 && box.x + box.width <= vp.width + 1, `${box?.x}+${box?.width}/${vp.width}`);
+  await ctx.close();
+}
+// Footer map on phones: every project's name shows, and no two names overlap.
+for (const dev of ["iPhone SE", "iPhone 13", "Pixel 7"]) {
+  const ctx = await browser.newContext({ ...devices[dev] });
+  const page = await ctx.newPage();
+  await page.goto(`${BASE}/about`, { waitUntil: "load" });
+  await page.locator(".fmap").scrollIntoViewIfNeeded();
+  await sleep(1500);
+  const r = await page.evaluate(() => {
+    const map = document.querySelector(".fmap").getBoundingClientRect();
+    const boxes = [...document.querySelectorAll(".fmap__name")].map((e) => e.getBoundingClientRect());
+    const names = [...document.querySelectorAll(".fmap__name a")].map((a) => a.textContent.trim());
+    let overlaps = 0;
+    boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => (overlaps += a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom ? 1 : 0)));
+    const inside = boxes.every((b) => b.left >= map.left && b.right <= map.right && b.top >= map.top && b.bottom <= map.bottom);
+    return { names, overlaps, inside };
+  });
+  const want = ["Squarefoot Origin", "The Urban Ranch", "The Square", "Challa Elite", "Trans Elite", "Trans Arcade", "RGI Airport"];
+  check(`${dev}: footer map shows every name, inside the map, none overlapping`, want.every((n) => r.names.includes(n)) && r.overlaps === 0 && r.inside, JSON.stringify(r));
   await ctx.close();
 }
 // Step controls, autoplay and project hover (desktop)
