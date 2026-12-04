@@ -342,6 +342,7 @@ export const projects: Project[] = [
     mapQuery: "Kongara Kalan, Telangana",
     rera: "P02400009631",
     reraLabel: "TG RERA",
+    partner: "Promoted with IRA Realty Tech Pvt. Ltd. & Iron Horse LLP",
     seo: {
       title: "The Urban Ranch | 163 Villas at Kongara Kalan, near ORR Exit-13",
       description:
@@ -395,7 +396,7 @@ export const projects: Project[] = [
       { title: "The entrance", caption: "Gated entrance · 10,500 sft clubhouse", image: og("clubhouse-gate", 3058, 1705, "Entrance gate and clubhouse at Squarefoot Origin") },
       { title: "East facing villas", caption: "G+2 · Four bedrooms · Two-car porch", image: og("east-row", 3840, 2160, "Row of East facing villas") },
       { title: "West facing villas", caption: "G+2 · Four bedrooms · Vaastu compliant", image: og("west-row", 3840, 2160, "Row of West facing villas") },
-      { title: "The clubhouse", caption: "10,500 sft · Pool, gym, banquet hall", image: og("clubhouse", 3840, 2160, "Squarefoot Origin clubhouse") },
+      { title: "The clubhouse", caption: "10,500 sft · Pool, gym, banquet hall", image: og("clubhouse-front", 2978, 1981, "Squarefoot Origin clubhouse") },
     ],
     gallery: [
       og("east-street", 3840, 2160, "East facing villas along the street", "East facing villas"),
@@ -403,7 +404,7 @@ export const projects: Project[] = [
       og("west-villa", 3000, 3000, "Front elevation of a West facing villa", "West facing villa"),
       og("west-garden", 3840, 2160, "West facing villas framed by trees", "West facing villas"),
       og("east-villa-corner", 3000, 3000, "Corner view of an East facing villa", "East facing villa"),
-      og("clubhouse", 3840, 2160, "Clubhouse elevation", "The clubhouse"),
+      og("clubhouse-front", 2978, 1981, "Clubhouse elevation", "The clubhouse"),
       og("west-street", 3840, 2160, "Row of West facing villas", "Along the street"),
       og("site-aerial", 3840, 2160, "Aerial view of the community", "27 villas · 2.8 acres"),
     ],
@@ -411,14 +412,14 @@ export const projects: Project[] = [
       {
         title: "The clubhouse",
         items: ["Swimming pool", "Gym", "Badminton court", "Banquet hall", "Indoor games", "Guest rooms"],
-        image: og("clubhouse", 3840, 2160, "The 10,500 sft clubhouse at Squarefoot Origin"),
+        image: og("clubhouse-front", 2978, 1981, "The 10,500 sft clubhouse at Squarefoot Origin"),
       },
     ],
     plans: [
       {
         label: "Master plan",
         facts: ["27 villas", "2.8 acres", "10,500 sft clubhouse"],
-        image: og("plan-master", 2942, 1859, "Layout plan of Squarefoot Origin with 27 villas and the clubhouse"),
+        image: og("plan-master", 1848, 1351, "Layout plan of Squarefoot Origin with 27 villas and the clubhouse"),
       },
       {
         label: "Type 1 · East facing",

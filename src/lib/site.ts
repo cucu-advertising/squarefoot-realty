@@ -13,8 +13,9 @@ export const site = {
   description:
     "Squarefoot Realty, formerly Sai Teja Developers, builds villas, apartments and layouts in Hyderabad. Three decades of experience. Explore our projects.",
   contact: {
-    phone: env(process.env.NEXT_PUBLIC_CONTACT_PHONE),
-    email: env(process.env.NEXT_PUBLIC_CONTACT_EMAIL),
+    // Phone and email as supplied by the client.
+    phone: env(process.env.NEXT_PUBLIC_CONTACT_PHONE) ?? "+91 7671025989",
+    email: env(process.env.NEXT_PUBLIC_CONTACT_EMAIL) ?? "info@sftrealty.in",
     whatsapp: env(process.env.NEXT_PUBLIC_CONTACT_WHATSAPP),
         // Corporate office, as supplied by the client.
     office:

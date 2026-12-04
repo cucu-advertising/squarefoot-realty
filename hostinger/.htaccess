@@ -2,6 +2,7 @@
 
 Options -Indexes
 DirectoryIndex index.html index.php
+AddType image/webp .webp
 ErrorDocument 404 /404.html
 
 # Hide dotfiles and the private enquiry fallback folder.

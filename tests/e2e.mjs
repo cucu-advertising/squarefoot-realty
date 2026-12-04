@@ -46,6 +46,8 @@ check("Unknown project 404", (await fetch(`${BASE}/projects/nope`)).status === 4
 {
   const html = await (await fetch(`${BASE}/about`)).text();
   check("About page shows both co-founders", ["Ashok Reddy Alugonda", "Vishwateja Reddy Alugonda", "Novartis and Swiggy", "CBIT, Hyderabad (1985)"].every((t) => html.includes(t)));
+  const sq = await (await fetch(`${BASE}/projects/the-square`)).text();
+  check("The Square keeps its own promoter line", sq.includes("Promoted with IRA Realty Tech Pvt. Ltd.<") && !sq.includes("Iron Horse"));
   check("About: 'turning lands into landmarks'", html.includes("spent a generation turning lands into landmarks.") && !html.includes("turning land into"));
   const home = await (await fetch(`${BASE}/`)).text();
   check("Home: 'endless possibilities every morning'", home.includes("Open skies, green landscapes and endless possibilities every morning, in every community we build.") && !home.includes("each new morning"));
@@ -257,6 +259,7 @@ const toY = (page, y) => page.evaluate((y) => (window.__lenis ? window.__lenis.s
   check("Urban Ranch hero uses a supplied render", (await page.locator(".hero img").first().getAttribute("src"))?.includes("the-urban-ranch"));
   check("Urban Ranch shows master plan and three villa types", (await page.locator(".plans__tabs [role='tab']").count()) === 4);
   check("Urban Ranch shows its TG RERA number", (await page.locator(".meta-line").innerText()).includes("TG RERA No. P02400009631"));
+  check("Urban Ranch: promoted with IRA Realty Tech Pvt. Ltd. & Iron Horse LLP", (await page.locator(".meta-line").innerText()).includes("Promoted with IRA Realty Tech Pvt. Ltd. & Iron Horse LLP"));
   check("Urban Ranch is ongoing (Enquire now, not Register interest)", (await page.locator(".hero").textContent())?.includes("Ongoing") && (await page.getByText("Register interest").count()) === 0);
 
   // Squarefoot Origin: supplied renders and plans are wired in, and every image on the page serves
@@ -268,6 +271,10 @@ const toY = (page, y) => page.evaluate((y) => (window.__lenis ? window.__lenis.s
   await page.locator(".plans__tabs [role='tab']").nth(2).click();
   check("Origin plan tab switches", (await page.locator("#plan-panel img").getAttribute("alt"))?.includes("Type 2 West facing"));
   check("Origin has no separate facings section", (await page.locator(".facing").count()) === 0);
+  await page.locator(".plans__tabs [role='tab']").nth(0).click();
+  check("Origin master plan is the client's layout with the plot table", (await page.locator("#plan-panel img").getAttribute("src"))?.includes("plan-master") && (await page.locator("#plan-panel img").getAttribute("width")) === "1848");
+  const clubSrcs = await page.locator("img").evaluateAll((els) => els.map((e) => e.getAttribute("src") ?? ""));
+  check("Origin clubhouse uses the HD brochure image everywhere", clubSrcs.filter((s) => s.includes("clubhouse-front")).length >= 3 && !clubSrcs.some((s) => /squarefoot-origin(%2F|\/)clubhouse\.jpg/.test(s)));
   check("Origin shows its TG RERA number", (await page.locator(".meta-line").innerText()).includes("TG RERA No. P02400010710"));
   check("Origin lists RGI Airport at 25 mins", (await page.locator(".dist").innerText()).replace(/\s+/g, " ").includes("RGI Airport"));
   check("Project map is pinned on the site", (await page.locator(".map iframe").getAttribute("src"))?.includes("q=17.246768%2C78.590807"));
@@ -328,6 +335,7 @@ const toY = (page, y) => page.evaluate((y) => (window.__lenis ? window.__lenis.s
   check("Footer map shows all six projects, each linking to its Google Maps pin", mapPins.length === 6 && mapPins.every((t) => /maps\.app\.goo\.gl\//.test(t)), mapPins.map((t) => t.split(">")[0]).join(", "));
   check("Footer lists Trans Arcade", (await footer.getByRole("link", { name: "Trans Arcade", exact: true }).count()) === 1);
   check("Footer has no RERA number", !/RERA No/.test(await footer.innerText()));
+  check("Footer contact lists the phone and email", (await footer.locator('a[href="tel:+917671025989"]').innerText()) === "+91 7671025989" && (await footer.locator('a[href="mailto:info@sftrealty.in"]').innerText()) === "info@sftrealty.in");
   check("Only one 'Enquire now' at the end of the page (none in the footer)", (await footer.getByRole("link", { name: /Enquire now/ }).count()) === 0);
   check("Back to top is a bold button", (await footer.locator(".footer__totop").evaluate((el) => +getComputedStyle(el).fontWeight)) >= 600);
 
@@ -419,6 +427,19 @@ for (const dev of ["iPhone SE", "iPhone 13", "Pixel 7"]) {
   });
   const want = ["Squarefoot Origin", "The Urban Ranch", "The Square", "Challa Elite", "Trans Elite", "Trans Arcade", "RGI Airport"];
   check(`${dev}: footer map shows every name, inside the map, none overlapping`, want.every((n) => r.names.includes(n)) && r.overlaps === 0 && r.inside, JSON.stringify(r));
+  await ctx.close();
+}
+// Phones: tighter spacing between sections; co-founder paragraphs end on a left-aligned line.
+{
+  const ctx = await browser.newContext({ ...devices["iPhone 13"] });
+  const page = await ctx.newPage();
+  await page.goto(`${BASE}/about`, { waitUntil: "load" });
+  const r = await page.evaluate(() => ({
+    gap: getComputedStyle(document.documentElement).getPropertyValue("--section-y").trim(),
+    last: getComputedStyle(document.querySelector(".founder__bio")).textAlignLast,
+  }));
+  check("Phones: 44px section spacing", r.gap === "44px", r.gap);
+  check("About: co-founder paragraphs' last line starts at the left", r.last === "left", r.last);
   await ctx.close();
 }
 // Step controls, autoplay and project hover (desktop)

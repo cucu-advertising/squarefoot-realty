@@ -8,7 +8,7 @@
  * image optimisation (images are resized here once) and the gated-brochure download.
  */
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const root = process.cwd();
@@ -44,16 +44,32 @@ cpSync(exported, dest, { recursive: true });
 rmSync(exported, { recursive: true, force: true });
 
 // Resize images once (the server-side optimiser is not available on plain hosting).
+// Each photo is saved in a few widths (WebP) for the page to choose from by screen size, so
+// phones get small files and iPads / large screens the full-size picture. The original path
+// keeps a 1600px JPEG, used only for link previews (Open Graph).
 const sharp = (await import("sharp")).default;
-let before = 0, after = 0, count = 0;
+const widths = [828, 1600, 2560, 3840]; // keep in step with src/lib/static-image-loader.ts
+let before = 0, after = 0, count = 0, sized = 0;
 const walk = (dir) => readdirSync(dir).flatMap((f) => (statSync(path.join(dir, f)).isDirectory() ? walk(path.join(dir, f)) : [path.join(dir, f)]));
-for (const file of walk(path.join(dest, "images")).filter((f) => /\.jpe?g$/i.test(f))) {
+const imagesDir = path.join(dest, "images");
+for (const file of walk(imagesDir).filter((f) => /\.jpe?g$/i.test(f))) {
   const input = await sharp(file).toBuffer();
   const meta = await sharp(input).metadata();
   const isPlan = /\/plan-/.test(file);
+  const rel = path.relative(imagesDir, file).replace(/\.jpe?g$/i, ".webp");
+  for (const w of widths) {
+    const target = path.join(imagesDir, `_w${w}`, rel);
+    mkdirSync(path.dirname(target), { recursive: true });
+    const buf = await sharp(input)
+      .resize({ width: Math.min(w, meta.width ?? w), withoutEnlargement: true })
+      .webp({ quality: isPlan ? 88 : w === 3840 ? 78 : w === 2560 ? 80 : 82, effort: 5 })
+      .toBuffer();
+    writeFileSync(target, buf);
+    sized += buf.length;
+  }
   const out = await sharp(input)
-    .resize({ width: Math.min(meta.width ?? 2400, isPlan ? 2600 : 2400), withoutEnlargement: true })
-    .jpeg({ quality: isPlan ? 84 : 78, progressive: true, mozjpeg: true })
+    .resize({ width: Math.min(meta.width ?? 1600, 1600), withoutEnlargement: true })
+    .jpeg({ quality: 80, progressive: true, mozjpeg: true })
     .toBuffer();
   before += input.length;
   if (out.length < input.length) {
@@ -68,5 +84,5 @@ cpSync(path.join(root, "hostinger/.htaccess"), path.join(dest, ".htaccess"));
 
 const mb = (n) => (n / 1048576).toFixed(1) + " MB";
 console.log(`\nHostinger build ready: ${path.relative(root, dest)}/  (site URL ${SITE_URL})`);
-console.log(`Images: ${count} resized, ${mb(before)} → ${mb(after)}`);
+console.log(`Images: ${count} resized, ${mb(before)} → ${mb(after)}; ${count * widths.length} screen-sized copies, ${mb(sized)}`);
 console.log("Upload everything inside hostinger-upload/ (including .htaccess) to public_html, then set the two lines at the top of enquiry.php.");

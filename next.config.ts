@@ -19,7 +19,8 @@ const staticConfig: NextConfig = {
   output: "export",
   distDir: ".next-static",
   trailingSlash: true,
-  images: { unoptimized: true },
+  // Pre-sized copies made by scripts/build-hostinger.mjs (see src/lib/static-image-loader.ts).
+  images: { loader: "custom", loaderFile: "./src/lib/static-image-loader.ts", deviceSizes: [828, 1600, 2560, 3840], imageSizes: [640], qualities: [70, 80] },
   // Own type-check scope, so leftovers of a normal build/dev run in .next are not checked.
   typescript: { tsconfigPath: "tsconfig.static.json" },
 };
