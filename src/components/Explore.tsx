@@ -30,7 +30,7 @@ export default function Explore({ title, views }: { title: string; views: Explor
   const [isPinnedNow, setPinnedNow] = useState(false);
   useEffect(() => setPinnedNow(isPinned()), []);
   return (
-    <section ref={ref} className="explore pin" data-seq="explore" data-autoplay style={{ ["--len" as string]: `${n * 100 + 40}vh` }} data-head="dark" aria-roledescription="carousel" aria-labelledby="explore-title">
+    <section ref={ref} className="explore pin" data-seq="explore" data-autoplay style={{ ["--len" as string]: `${n * 100 + 120}vh` }} data-head="dark" aria-roledescription="carousel" aria-labelledby="explore-title">
       <div className="pin__stage exp__stage">
         {views.map((view, k) => (
           <div key={view.image.src} className={`exp__layer ${k === i ? "is-on" : ""}`} aria-hidden={k !== i}>

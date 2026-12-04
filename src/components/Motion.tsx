@@ -140,8 +140,10 @@ function explore(root: HTMLElement) {
     scrollTrigger: {
       trigger: root, start: "top top", end: "bottom bottom", scrub: 0.8,
       onUpdate(self) {
-        emitIndex(root, Math.min(n - 1, Math.round(self.progress * (n - 1))));
-        bar?.style.setProperty("--p", String(self.progress));
+        // The number changes once the incoming view has wiped more than halfway in.
+        const t = self.progress * tl.duration();
+        emitIndex(root, Math.max(0, Math.min(n - 1, Math.floor(t + 0.15))));
+        bar?.style.setProperty("--p", String(Math.min(1, t / (n - 0.5))));
       },
     },
   });
@@ -153,6 +155,8 @@ function explore(root: HTMLElement) {
       .fromTo(layers[i].querySelector("img"), { scale: 1.12, xPercent: 6 }, { scale: 1, xPercent: 0, duration: 1, ease: "power2.out" }, at)
       .to(layers[i - 1].querySelector("img"), { xPercent: -8, duration: 0.7, ease: "power2.inOut" }, at);
   }
+  // Hold on the last view so it is fully in place before the section scrolls on.
+  tl.to({}, { duration: 0.8 });
   setStops(root, layers.map((_, k) => (k === 0 ? 0 : k + 0.25)), tl.duration());
 }
 
