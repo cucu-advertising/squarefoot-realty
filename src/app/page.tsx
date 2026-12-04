@@ -30,7 +30,7 @@ export default function Home() {
     { src: "/images/the-square/terrace-view.jpg", width: 3840, height: 2160, alt: "Landscaped gardens seen from a villa terrace at The Square", caption: "The Square · Kongara Kalan" },
     { src: "/images/squarefoot-origin/west-corner.jpg", width: 3840, height: 2160, alt: "West facing villas at Squarefoot Origin", caption: "Squarefoot Origin · West facing" },
     { src: "/images/the-urban-ranch/lake-street.jpg", width: 3840, height: 2580, alt: "Villas beside a landscaped water feature at The Urban Ranch", caption: "The Urban Ranch · Kongara Kalan" },
-        { src: "/images/the-square/Square.jpeg", width: 3840, height: 2160, alt: "The Square, Kongara Kalan", caption: "The Square · From above" },
+        { src: "/images/the-square/Square.jpeg", width: 2500, height: 1563, alt: "Street view of villas at The Square, Kongara Kalan", caption: "The Square · Street view" },
   ];
 
 
@@ -101,13 +101,13 @@ export default function Home() {
       {/* 03 — Our projects, side by side */}
       <OurProjects label="Our projects" title="Spaces we are building." />
 
-      {/* 06 — Architectural reel: delivered work */}
+      {/* 06 — Architectural reel: completed work */}
       <DeliveredReel
         intro={
           <>
             <span className="label label--dot">Track record</span>
             <h2 className="t-display" data-split>
-              Delivered. Occupied. Trusted.
+              Completed. Occupied. Trusted.
             </h2>
             <p className="t-lead muted measure">Homes and workplaces with occupancy certificates, plus a series of layout and plotting ventures.</p>
             <TLink href="/projects">All projects</TLink>

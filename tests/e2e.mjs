@@ -43,6 +43,10 @@ for (const p of ["/", "/about", "/projects", "/contact", "/privacy", "/sitemap.x
   check(`GET ${p}`, r.status === 200, String(r.status));
 }
 check("Unknown project 404", (await fetch(`${BASE}/projects/nope`)).status === 404);
+{
+  const html = await (await fetch(`${BASE}/about`)).text();
+  check("About page shows both co-founders", ["Ashok Reddy Alugonda", "Vishwateja Reddy Alugonda", "Novartis and Swiggy", "CBIT, Hyderabad (1985)"].every((t) => html.includes(t)));
+}
 
 // ---------- Brochure files are not public ----------
 for (const p of ["/the-square.pdf", "/brochures/the-square.pdf", "/private/brochures/the-square.pdf", "/api/brochure/the-square"]) {
@@ -157,8 +161,11 @@ const toY = (page, y) => page.evaluate((y) => (window.__lenis ? window.__lenis.s
   await ready(page);
 
   // Floor plan tabs + lightbox
-  await page.getByRole("tab", { name: /Type 02/ }).click();
-  check("Floor-plan tab switches", (await page.locator("#plan-panel img").getAttribute("alt"))?.includes("Type 02"));
+  await page.getByRole("tab", { name: /Type 2/ }).click();
+  check("Floor-plan tab switches", (await page.locator("#plan-panel img").getAttribute("alt"))?.includes("Type 2 West facing"));
+  check("The Square hero is the street view", (await page.locator(".hero img").first().getAttribute("src"))?.includes("Square.jpeg"));
+  check("The Square shows 6 months to handover", (await page.locator(".hero").textContent())?.includes("6 months to handover"));
+  check("Club The Square uses the new clubhouse image", (await page.locator(".gallery img, .exp__layer img").evaluateAll((els) => els.some((e) => (e.getAttribute("src") ?? "").includes("club-the-square")))) === true);
   check("Floor plans need no 'tap to expand' line", (await page.getByText(/Tap a plan to expand/).count()) === 0);
   await page.locator("#plan-panel .plans__img").click();
   const lb = page.getByRole("dialog", { name: "Floor plan viewer" });
@@ -209,9 +216,9 @@ const toY = (page, y) => page.evaluate((y) => (window.__lenis ? window.__lenis.s
   await ready(page);
   const active = (await page.locator(".prail__card h3").allTextContents()).map((t) => t.trim());
   const delivered = (await page.locator(".reel__info h3").allTextContents()).map((t) => t.trim());
-  check("Projects page lists the 3 current projects in one row", active.join("|") === "The Square|The Urban Ranch|Squarefoot Origin", active.join(", "));
+  check("Projects page lists the 3 current projects in one row", active.join("|") === "Squarefoot Origin|The Urban Ranch|The Square", active.join(", "));
   check("Projects page lists the 4 delivered projects as text cards", ["Trans Elite", "Challa Elite", "Trans Arcade", "Lokeshwari Residency"].every((n) => delivered.includes(n)) && (await page.locator(".reel__card img").count()) === 0, delivered.join(", "));
-  check("Projects page: Origin card uses a supplied render", (await page.locator(".prail__card").nth(2).locator("img").getAttribute("src"))?.includes("squarefoot-origin"));
+  check("Projects page: Origin card uses a supplied render", (await page.locator(".prail__card", { hasText: "Squarefoot Origin" }).locator("img").getAttribute("src"))?.includes("squarefoot-origin"));
   check("Projects page ends with an Enquire now closing", (await page.locator(".closing").getByRole("link", { name: /Enquire now/ }).count()) === 1);
   {
     const top = await page.evaluate(() => document.querySelector(".prail").getBoundingClientRect().top + window.scrollY);
@@ -241,20 +248,23 @@ const toY = (page, y) => page.evaluate((y) => (window.__lenis ? window.__lenis.s
   check("Urban Ranch hero uses a supplied render", (await page.locator(".hero img").first().getAttribute("src"))?.includes("the-urban-ranch"));
   check("Urban Ranch shows master plan and three villa types", (await page.locator(".plans__tabs [role='tab']").count()) === 4);
   check("Urban Ranch shows its TG RERA number", (await page.locator(".meta-line").innerText()).includes("TG RERA No. P02400009631"));
+  check("Urban Ranch is ongoing (Enquire now, not Register interest)", (await page.locator(".hero").textContent())?.includes("Ongoing") && (await page.getByText("Register interest").count()) === 0);
 
   // Squarefoot Origin: supplied renders and plans are wired in, and every image on the page serves
   await page.goto(`${BASE}/projects/squarefoot-origin`, { waitUntil: "networkidle" });
   await ready(page);
   check("Origin hero uses a supplied render", (await page.locator(".hero img").first().getAttribute("src"))?.includes("squarefoot-origin"));
   const planTabs = (await page.locator(".plans__tabs [role='tab']").allTextContents()).map((t) => t.trim());
-  check("Origin shows ground, first and second floor plans", planTabs.join("|") === "Ground floor|First floor|Second floor", planTabs.join(", "));
+  check("Origin plans match the other projects: master plan, Type 1 East, Type 2 West", planTabs.join("|") === "Master plan|Type 1 · East facing|Type 2 · West facing", planTabs.join(", "));
   await page.locator(".plans__tabs [role='tab']").nth(2).click();
-  check("Origin plan tab switches", (await page.locator("#plan-panel img").getAttribute("alt"))?.includes("Second floor"));
-  const facings = (await page.locator(".facing h3").allTextContents()).map((t) => t.trim());
-  check("Origin shows East and West facing villas side by side", facings.join("|") === "East facing|West facing", facings.join(", "));
-  check("West facing card asks for its plans (contact page, Origin selected)", (await page.locator(".facing").nth(1).getByRole("link", { name: /Ask for West facing plans/ }).getAttribute("href")) === "/contact?project=squarefoot-origin");
+  check("Origin plan tab switches", (await page.locator("#plan-panel img").getAttribute("alt"))?.includes("Type 2 West facing"));
+  check("Origin has no separate facings section", (await page.locator(".facing").count()) === 0);
+  check("Origin shows its TG RERA number", (await page.locator(".meta-line").innerText()).includes("TG RERA No. P02400010710"));
+  check("Origin lists RGI Airport at 25 mins", (await page.locator(".dist").innerText()).replace(/\s+/g, " ").includes("RGI Airport"));
+  check("Project map is pinned on the site", (await page.locator(".map iframe").getAttribute("src"))?.includes("q=17.246768%2C78.590807"));
   check("Origin exploration has 5 real views", (await page.locator(".exp__layer").count()) === 5);
-  const srcs = [...new Set(await page.locator("img").evaluateAll((els) => els.map((e) => e.getAttribute("src")).filter(Boolean)))];
+  // Our own images only (the footer map's tiles come from OpenStreetMap).
+  const srcs = [...new Set(await page.locator("img").evaluateAll((els) => els.map((e) => e.getAttribute("src")).filter((s) => s && !/^https?:/.test(s))))];
   const bad = [];
   for (const s of srcs) {
     const r = await fetch(new URL(s, BASE));
@@ -276,7 +286,7 @@ const toY = (page, y) => page.evaluate((y) => (window.__lenis ? window.__lenis.s
   const collageCaps = await page.locator(".collage__item figcaption").allTextContents();
   check("Opening images come from our current projects", new Set(collageCaps.map((c) => c.split(" · ")[0])).size === 3 && !collageCaps.some((c) => c.includes("Trans Elite")), collageCaps.join(", "));
   const railNames = (await page.locator(".prail__card h3").allTextContents()).map((t) => t.trim());
-  check("Home shows our three projects side by side", railNames.join("|") === "The Square|The Urban Ranch|Squarefoot Origin", railNames.join(", "));
+  check("Home shows our three projects side by side", railNames.join("|") === "Squarefoot Origin|The Urban Ranch|The Square", railNames.join(", "));
   check("Old banner, master-plan and single-project sections are gone", (await page.locator(".discover, .explore, .hseq").count()) === 0);
   check("Header has no separate Contact link (Enquire now covers it)", (await page.locator(".nav .nav__link", { hasText: /^Contact$/ }).count()) === 0 && (await page.locator(".header__cta").getAttribute("href")) === "/contact");
   check("Hero bottom row is trimmed (no scroll link or caption)", (await page.locator(".hero__meta a, .hero__caption").count()) === 0);
@@ -285,8 +295,12 @@ const toY = (page, y) => page.evaluate((y) => (window.__lenis ? window.__lenis.s
     const bottom = await page.locator(".hero__bottom").boundingBox();
     check("Hero buttons never overlap the bottom row", Boolean(links && bottom) && links.y + links.height <= bottom.y, `${links?.y}+${links?.height} vs ${bottom?.y}`);
   }
-  const navOrder = (await page.locator("#nav-projects strong").allTextContents()).slice(0, 3).join("|");
-  check("Menu lists projects as The Square, The Urban Ranch, Squarefoot Origin", navOrder === "The Square|The Urban Ranch|Squarefoot Origin", navOrder);
+  const navOrder = await page.$$eval("#nav-projects a", (as) => as.map((a) => `${a.querySelector("strong").textContent}:${a.querySelector(".nav__tag").textContent}`).join("|"));
+  check(
+    "Menu lists ongoing Origin, Urban Ranch, The Square, then completed Challa Elite, Trans Elite, Trans Arcade",
+    navOrder === "Squarefoot Origin:Ongoing|The Urban Ranch:Ongoing|The Square:Ongoing|Challa Elite:Completed|Trans Elite:Completed|Trans Arcade:Completed",
+    navOrder,
+  );
   const railTop = await page.evaluate(() => document.querySelector(".prail").getBoundingClientRect().top + window.scrollY);
   await toY(page, railTop + 2);
   await sleep(1500);
@@ -301,7 +315,9 @@ const toY = (page, y) => page.evaluate((y) => (window.__lenis ? window.__lenis.s
   check("No brochure download buttons on the home page", (await page.getByText(/download brochure/i).count()) === 0);
   check("Home closing offers Enquire now (contact page)", (await page.locator(".closing").getByRole("link", { name: /Enquire now/ }).getAttribute("href")) === "/contact");
   const footer = page.locator("footer");
-  check("Footer lists Trans Arcade", (await footer.getByRole("link", { name: "Trans Arcade" }).count()) === 1);
+  const mapPins = await page.locator(".fmap__pin:not(.fmap__pin--airport)").evaluateAll((els) => els.map((e) => `${e.textContent}>${e.getAttribute("href")}`));
+  check("Footer map shows all six projects, each linking to its Google Maps pin", mapPins.length === 6 && mapPins.every((t) => /maps\.app\.goo\.gl\//.test(t)), mapPins.map((t) => t.split(">")[0]).join(", "));
+  check("Footer lists Trans Arcade", (await footer.getByRole("link", { name: "Trans Arcade", exact: true }).count()) === 1);
   check("Footer has no RERA number", !/RERA No/.test(await footer.innerText()));
   check("Only one 'Enquire now' at the end of the page (none in the footer)", (await footer.getByRole("link", { name: /Enquire now/ }).count()) === 0);
   check("Back to top is a bold button", (await footer.locator(".footer__totop").evaluate((el) => +getComputedStyle(el).fontWeight)) >= 600);
@@ -310,6 +326,8 @@ const toY = (page, y) => page.evaluate((y) => (window.__lenis ? window.__lenis.s
   await page.goto(`${BASE}/contact`, { waitUntil: "networkidle" });
   const main = page.locator("main");
   await sleep(2600);
+  const listed = (await main.getByLabel(/I am interested in/).locator("option:not([disabled])").allTextContents()).join("|");
+  check("Enquiry list: Origin, Urban Ranch, The Square, Challa Elite, Layouts and plots only", listed === "Squarefoot Origin villas|The Urban Ranch|The Square|Challa Elite|Layouts and plots", listed);
   await main.getByLabel(/Full name/).fill("Contact Tester");
   await main.getByLabel(/Mobile number/).fill("9123456780");
   await main.getByLabel(/^Email/).fill("contact@example.com");
@@ -319,6 +337,9 @@ const toY = (page, y) => page.evaluate((y) => (window.__lenis ? window.__lenis.s
   await main.getByRole("button", { name: /Send enquiry/ }).click();
   await main.getByText("We have received your enquiry").waitFor({ timeout: 10000 });
   check("Contact form submits with genuine success", true);
+  await page.goto(`${BASE}/contact?project=trans-elite`, { waitUntil: "networkidle" });
+  await sleep(1500);
+  check("Enquire now from the Trans Elite page keeps Trans Elite selected", (await main.getByLabel(/I am interested in/).inputValue()) === "trans-elite");
 
   // Every internal link on every page resolves
   const seen = new Set();

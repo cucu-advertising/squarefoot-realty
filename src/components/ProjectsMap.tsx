@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { sitePins } from "@/lib/sites";
 
 /**
  * Footer map: every project plus the airport, on colourful OpenStreetMap tiles. Drag to move, + / − or
@@ -9,15 +10,16 @@ import { useCallback, useEffect, useRef, useState } from "react";
  */
 type Place = { name: string; kind: "Ongoing" | "Completed" | "Airport"; lat: number; lng: number; link: string; label: "left" | "right" };
 
-// Exact points from the client's Google Maps links. `label` is the side of the pin the name sits on,
+// Exact points from the client's Google Maps links (src/lib/sites.ts). `label` is the side of the pin the name sits on,
 // so places that are close together (The Square and The Urban Ranch, Trans Elite and Trans Arcade) never overlap.
+const site = (slug: string, name: string, kind: Place["kind"], label: Place["label"]): Place => ({ name, kind, label, ...sitePins[slug] });
 const places: Place[] = [
-  { name: "Squarefoot Origin", kind: "Ongoing", lat: 17.246768, lng: 78.590807, link: "https://maps.app.goo.gl/m1PAG8Pb8ELZBafp6", label: "left" },
-  { name: "The Urban Ranch", kind: "Ongoing", lat: 17.212122, lng: 78.551677, link: "https://maps.app.goo.gl/ekSUp67ANyjE3vSH7", label: "right" },
-  { name: "The Square", kind: "Ongoing", lat: 17.214721, lng: 78.548666, link: "https://maps.app.goo.gl/RpviW3FwaGpFM2vx7", label: "left" },
-  { name: "Challa Elite", kind: "Completed", lat: 17.210424, lng: 78.473306, link: "https://maps.app.goo.gl/QimbrJW75XLZzyC68", label: "right" },
-  { name: "Trans Elite", kind: "Completed", lat: 17.234102, lng: 78.561281, link: "https://maps.app.goo.gl/WFqNnT8fsFJ2R4558", label: "right" },
-  { name: "Trans Arcade", kind: "Completed", lat: 17.234653, lng: 78.560603, link: "https://maps.app.goo.gl/5dHmMJH7cLHuy7zFA", label: "left" },
+  site("squarefoot-origin", "Squarefoot Origin", "Ongoing", "left"),
+  site("the-urban-ranch", "The Urban Ranch", "Ongoing", "right"),
+  site("the-square", "The Square", "Ongoing", "left"),
+  site("challa-elite", "Challa Elite", "Completed", "right"),
+  site("trans-elite", "Trans Elite", "Completed", "right"),
+  site("trans-arcade", "Trans Arcade", "Completed", "left"),
   { name: "RGI Airport", kind: "Airport", lat: 17.2403, lng: 78.4294, link: "https://www.google.com/maps/search/?api=1&query=Rajiv%20Gandhi%20International%20Airport%20Hyderabad", label: "right" },
 ];
 

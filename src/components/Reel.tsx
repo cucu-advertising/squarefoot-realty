@@ -18,7 +18,7 @@ export interface ReelCard {
 /** Horizontal reel. Desktop: pinned and driven by vertical scroll. Touch: native swipe with snap. */
 export default function Reel({ intro, cards, id }: { intro: React.ReactNode; cards: ReelCard[]; id?: string }) {
   return (
-    <section id={id} className="reel pin" data-seq="reel" data-autoplay data-head="light" aria-label="Delivered projects">
+    <section id={id} className="reel pin" data-seq="reel" data-autoplay data-head="light" aria-label="Completed projects">
       <div className="pin__stage">
         <div className="reel__track" data-track>
           <div className="reel__intro" data-track-skip>

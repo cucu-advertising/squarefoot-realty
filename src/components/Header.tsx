@@ -140,7 +140,7 @@ export default function Header() {
                             <strong>{p.name}</strong>
                                                         <small>{p.locationShort}</small>
                           </span>
-                          <em className={`nav__tag ${p.status === "delivered" ? "" : "nav__tag--live"}`}>{menuStatus(p)}</em>
+                          <em className={`nav__tag ${p.status === "completed" ? "" : "nav__tag--live"}`}>{menuStatus(p)}</em>
                         </Link>
                       );
                     })}
@@ -179,11 +179,11 @@ export default function Header() {
             {menuProjects.map((p) => {
               const img = p.cover ?? p.hero;
               return (
-                <Link key={p.slug} href={menuHref(p)} onClick={() => setMenu(false)} className={!img && p.status !== "upcoming " ? "is-red" : ""}>
+                <Link key={p.slug} href={menuHref(p)} onClick={() => setMenu(false)} className={!img && p.status !== "upcoming" ? "is-red" : ""}>
                   {img ? <Image src={img.src} alt="" fill sizes="45vw" /> : <Mark onRed={p.status !== "upcoming"} className="mobile-menu__mark" />}
                                     <span>
                     {p.name}
-                    <small className={p.status === "delivered" ? "" : "is-live"}>{menuStatus(p)}</small>
+                    <small className={p.status === "completed" ? "" : "is-live"}>{menuStatus(p)}</small>
                   </span>
                 </Link>
               );

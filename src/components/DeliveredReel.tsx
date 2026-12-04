@@ -1,7 +1,7 @@
 import Reel, { type ReelCard } from "./Reel";
 import { getProject } from "@/lib/projects";
 
-/** Delivered work as information cards in the horizontal reel (home page and projects page). */
+/** Completed work as information cards in the horizontal reel (home page and projects page). */
 export default function DeliveredReel({ id, intro }: { id?: string; intro: React.ReactNode }) {
   const cards: ReelCard[] = [
     { project: getProject("challa-elite")!, size: "x", caption: "Residential Apartments · Tukkuguda", info: ["2 & 3 BHK", "1,150 – 1,895 sft"], lines: ["TS RERA No. P02400003013", "Completed  ·  OC received"] },

@@ -403,7 +403,8 @@ html:not(.pin) .prail__track { margin-top: var(--sp-4); overflow-x: auto; scroll
 html:not(.pin) .prail__track::-webkit-scrollbar { display: none; }
 html:not(.pin) .prail__card { width: min(86vw, 640px); min-height: min(80svh, 640px); scroll-snap-align: start; }
 @media (max-width: 767px) { .prail__name { font-size: clamp(2.1rem, 9vw, 2.8rem); } .prail__card .facts li { font-size: 0.72rem; } }
-@media (max-width: 1023px) { .prail__body { grid-template-columns: 1fr; } }
+.prail__card { container-type: inline-size; }
+@container (max-width: 960px) { .prail__body { grid-template-columns: 1fr; gap: var(--sp-3); } .prail__pitch { max-width: 34ch; } }
 @media (max-width: 767px) { .prail__shade { background: linear-gradient(0deg, rgba(14, 13, 12, 0.9), rgba(14, 13, 12, 0.72) 50%, rgba(14, 13, 12, 0.42) 78%, rgba(14, 13, 12, 0.32)); } }
 
 .rail-pager { display: flex; gap: 6px; }
@@ -625,13 +626,6 @@ html.pin .slides__item:nth-child(even) .slides__text { order: 2; }
 @media (max-width: 899px) { .amen__media, .amen__body, .amen__block:nth-child(even) .amen__media, .amen__block:nth-child(even) .amen__body, .amen__block--text .amen__body { grid-column: 1 / -1; order: 0; } }
 
 /* ---- East / West facing ---- */
-.facings { margin-top: var(--sp-5); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
-.facing { display: grid; grid-template-rows: auto 1fr; border-radius: var(--radius); overflow: hidden; background: var(--paper); }
-.facing__img { position: relative; aspect-ratio: 4 / 3; background: var(--sand-2); }
-.facing__img img { object-fit: cover; }
-.facing__body { padding: clamp(20px, 2.6vw, 40px); display: grid; align-content: start; justify-items: start; gap: var(--sp-2); }
-.facing__facts { margin-top: 0; }
-@media (max-width: 767px) { .facings { grid-template-columns: 1fr; } }
 
 /* ---- Floor plans ---- */
 .plans__tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: var(--sp-3); }
@@ -668,8 +662,10 @@ html.pin .slides__item:nth-child(even) .slides__text { order: 2; }
 
 /* ---- Location ---- */
 .loc { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
-.loc__text { grid-column: 1 / span 5; }
+.loc__text { grid-column: 1 / span 5; min-width: 0; }
 .loc__map { grid-column: 7 / span 6; }
+.loc__text .t-display { font-size: clamp(2.4rem, 0.8rem + 4.2vw, 6.2rem); overflow-wrap: break-word; }
+@media (min-width: 900px) and (max-width: 1279px) { .loc__text { grid-column: 1 / span 6; } .loc__map { grid-column: 7 / span 6; } }
 .dist { margin-top: var(--sp-4); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--line); }
 .dist li { padding: var(--sp-3) var(--sp-2) var(--sp-3) 0; border-bottom: 1px solid var(--line); display: grid; gap: 4px; }
 .dist li:nth-child(even) { padding-left: var(--sp-3); border-left: 1px solid var(--line); }
@@ -856,8 +852,8 @@ html.pin .slides__item:nth-child(even) .slides__text { order: 2; }
 
 /* About: the co-founders, two cards side by side under "The minds behind it" (one above the other on phones and tablets). */
 .founders { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: var(--sp-7); }
-.founder { border-radius: var(--radius); background: var(--ink-2); padding: clamp(24px, 3vw, 48px); }
+.founder { border-radius: var(--radius); background: var(--ink-2); padding: clamp(24px, 3vw, 48px); text-align: center; }
 .founder__name { font-size: var(--f-h3); font-weight: 300; letter-spacing: -0.035em; line-height: 1.05; }
 .founder__role { margin-top: 12px; padding-bottom: var(--sp-3); border-bottom: 1px solid var(--line); font-size: var(--f-label); font-weight: 500; letter-spacing: var(--track-label); text-transform: uppercase; color: var(--sun); }
-.founder__bio { display: grid; gap: var(--sp-2); margin-top: var(--sp-3); max-width: 62ch; font-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.06rem); line-height: 1.7; color: rgba(247, 243, 237, 0.8); }
+.founder__bio { display: grid; gap: var(--sp-2); margin: var(--sp-3) auto 0; max-width: 62ch; text-align: justify; text-align-last: center; -webkit-hyphens: auto; hyphens: auto; font-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.06rem); line-height: 1.7; color: rgba(247, 243, 237, 0.8); }
 @media (max-width: 899px) { .founders { grid-template-columns: 1fr; margin-top: var(--sp-5); } }

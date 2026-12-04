@@ -17,7 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${site.url}/projects/${p.slug}`,
     lastModified: now,
     changeFrequency: "monthly" as const,
-    priority: p.status === "delivered" ? 0.5 : 0.9,
+    priority: p.status === "completed" ? 0.5 : 0.9,
   }));
   return [...pages, ...projects];
 }

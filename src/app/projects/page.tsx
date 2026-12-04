@@ -8,11 +8,11 @@ import { TLink } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Projects in Hyderabad | Squarefoot Realty",
-  description: "Explore The Square, The Urban Ranch and Squarefoot Origin near the Outer Ring Road, plus our delivered projects.",
+  description: "Explore The Square, The Urban Ranch and Squarefoot Origin near the Outer Ring Road, plus our completed projects.",
   alternates: { canonical: "/projects" },
 };
 
-/** Same structure as the home page: hero → our projects (sideways row) → delivered (reel) → closing. */
+/** Same structure as the home page: hero → ongoing projects (sideways row) → completed (reel) → closing. */
 export default function ProjectsPage() {
   return (
     <>
@@ -24,7 +24,7 @@ export default function ProjectsPage() {
         title="Places designed to be lived in."
         links={
           <>
-            <TLink href="#list">Now unfolding</TLink>
+            <TLink href="#list">Ongoing</TLink>
             <EnquireButton className="tlink" source="projects-hero" icon="">
               <span className="tlink__t">Enquire now</span>
               <span className="tlink__a" aria-hidden>
@@ -33,18 +33,18 @@ export default function ProjectsPage() {
             </EnquireButton>
           </>
         }
-        meta={["03 now unfolding", "04 delivered with OC"]}
+        meta={["03 ongoing", "04 completed with OC"]}
       />
 
-      {/* 02 — Now unfolding, side by side */}
-      <OurProjects id="list" curtain label="Now unfolding" title="Three communities, one corridor." />
+      {/* 02 — Ongoing, side by side */}
+      <OurProjects id="list" curtain label="Ongoing" title="Three communities, one corridor." />
 
-      {/* 03 — Delivered */}
+      {/* 03 — Completed */}
       <DeliveredReel
         id="delivered"
         intro={
           <>
-            <span className="label label--dot">Delivered · OC received</span>
+            <span className="label label--dot">Completed · OC received</span>
             <h2 className="t-display" data-split>
               Finished, not just promised.
             </h2>

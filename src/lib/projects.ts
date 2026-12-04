@@ -8,13 +8,15 @@
  *  - TE-BR  = Trans Elite brochure spreads (supplied as images)
  *  - DRIVE  = Google Drive render folder "Jpeg" (The Square renders)
  *  - OR-DRIVE = Google Drive folder of Squarefoot Origin renders and East facing floor plans
+ *  - OR-BR  = "Squarefoot Origin" brochure PDF (10 pp.): plans, layout, clubhouse, landmarks, TG RERA
  *  - UR-BR  = "Urban Ranch Brochure" PDF (10 pp., revised with the Squarefoot Realty logo)
  *  - UR-DRIVE = Google Drive folder "Lifaang Renders" (The Urban Ranch: same aerial as UR-BR p.3)
  *
  * Do not add figures, approvals, prices or distances that are not in a source.
  */
 
-export type ProjectStatus = "Ongoing" | "Completed" | "delivered";
+/** "ongoing" and "completed" are what visitors see; "upcoming" switches the page to Register interest. */
+export type ProjectStatus = "ongoing" | "upcoming" | "completed";
 
 export interface Img {
   src: string;
@@ -50,16 +52,6 @@ export interface ExploreView {
   image: Img;
 }
 
-/** A villa orientation with its own render and facts (shown side by side on the project page). */
-export interface Facing {
-  title: string;
-  line: string;
-  facts: string[];
-  image: Img;
-  /** True when this orientation's floor plans are on the page. */
-  plans?: boolean;
-}
-
 export interface Project {
   slug: string;
   name: string;
@@ -88,7 +80,6 @@ export interface Project {
   explore?: ExploreView[];
   amenities?: { title: string; items: string[]; image?: Img }[];
   plans?: FloorPlan[];
-  facings?: Facing[];
   locationNotes?: string[];
   mapQuery?: string;
   rera?: string;
@@ -129,8 +120,8 @@ export const projects: Project[] = [
     slug: "the-square",
     name: "The Square",
     hasPage: true,
-    status: "Ongoing",
-    statusLabel: "Now unfolding",
+    status: "ongoing",
+    statusLabel: "6 months to handover",
     type: "Luxury villa community",
     location: "Kongara Kalan Road, near ORR Exit-13, Adibatla, Hyderabad",
     locationShort: "Kongara Kalan · ORR Exit-13",
@@ -162,14 +153,14 @@ export const projects: Project[] = [
         image: sq("club-pool", 4000, 2250, "Semi-covered pool at the clubhouse"),
       },
     ],
-    hero: sq("aerial-night", 4000, 2250, "Aerial view of The Square villa community at dusk"),
+    hero: { src: "/images/the-square/Square.jpeg", width: 2500, height: 1563, alt: "Street view of villas at The Square at dusk" },
     cover: sq("west-villa-aerial", 3840, 2160, "West facing villa at The Square"),
     overviewImage: sq("terrace-view", 3840, 2160, "Landscaped gardens seen from a villa terrace"),
     ctaImage: sq("aerial-close", 3840, 2160, "Aerial view of villas and parks at The Square"),
     heroTreatment: "full",
     gallery: [
       sq("avenue", 3840, 2160, "Tree-lined avenue between duplex villas", "Avenue plantation"),
-      sq("clubhouse", 4000, 2250, "Clubhouse facade", "The clubhouse"),
+      sq("club-the-square", 1573, 881, "Club The Square clubhouse facade", "Club The Square"),
       sq("entrance", 3840, 3109, "Grand entrance gate", "The grand entrance"),
       sq("west-villa-aerial", 3840, 2160, "West facing villa with terrace garden", "West facing villa"),
       sq("terrace-view", 3840, 2160, "Landscaped gardens seen from a villa terrace", "Terrace view"),
@@ -180,9 +171,9 @@ export const projects: Project[] = [
     explore: [
       { title: "The master plan", caption: "131 villas · 13.5 acres · ORR Exit-13", image: sq("masterplan-aerial", 3840, 2160, "Aerial of The Square master plan beside the ORR") },
       { title: "The grand entrance", caption: "Majestic entrance gate · Round-the-clock security", image: sq("entrance", 3840, 3109, "The Square's grand entrance gate") },
-      { title: "East facing villa", caption: "Type 01 · 3,700 sft · Terrace garden provision", image: sq("east-villa-aerial", 3840, 2160, "East facing villa with terrace garden") },
-      { title: "West facing villa", caption: "Type 02 · 3,700 sft · Two-car parking", image: sq("west-villa-aerial", 3840, 2160, "West facing villa with terrace garden") },
-      { title: "Club The Square", caption: "Four levels · 25,000 sft+", image: sq("clubhouse", 4000, 2250, "The Square clubhouse") },
+      { title: "East facing villa", caption: "Type 1 · 3,700 sft · Terrace garden provision", image: sq("east-villa-aerial", 3840, 2160, "East facing villa with terrace garden") },
+      { title: "West facing villa", caption: "Type 2 · 3,700 sft · Two-car parking", image: sq("west-villa-aerial", 3840, 2160, "West facing villa with terrace garden") },
+      { title: "Club The Square", caption: "Four levels · 25,000 sft+", image: sq("club-the-square", 1573, 881, "Club The Square clubhouse") },
       { title: "After dusk", caption: "Street lighting · Avenue plantation", image: sq("aerial-night", 4000, 2250, "The Square at dusk") },
     ],
     amenities: [
@@ -222,14 +213,14 @@ export const projects: Project[] = [
         image: sq("plan-masterplan", 3200, 1800, "Master landscape plan of The Square"),
       },
       {
-        label: "Type 01 · East facing",
+        label: "Type 1 · East facing",
         facts: ["Ground 1,595 sft", "First 1,671 sft", "Terrace 434 sft"],
-        image: sq("plan-type-01-east", 2560, 1280, "Type 01 east facing villa floor plans"),
+        image: sq("plan-type-01-east", 2560, 1280, "Type 1 East facing villa floor plans"),
       },
       {
-        label: "Type 02 · West facing",
+        label: "Type 2 · West facing",
         facts: ["Ground 1,564 sft", "First 1,605 sft", "Terrace 531 sft"],
-        image: sq("plan-type-02-west", 2560, 1280, "Type 02 west facing villa floor plans"),
+        image: sq("plan-type-02-west", 2560, 1280, "Type 2 West facing villa floor plans"),
       },
     ],
     locationNotes: [
@@ -253,8 +244,8 @@ export const projects: Project[] = [
     slug: "the-urban-ranch",
     name: "The Urban Ranch",
     hasPage: true,
-    status: "upcoming",
-    statusLabel: "Upcoming",
+    status: "ongoing",
+    statusLabel: "Ongoing",
     type: "Villa community",
     location: "Kongara Kalan, Adibatla, near ORR Exit-13, Hyderabad",
     locationShort: "Kongara Kalan · ORR Exit-13",
@@ -361,8 +352,8 @@ export const projects: Project[] = [
     slug: "squarefoot-origin",
     name: "Squarefoot Origin",
     hasPage: true,
-    status: "now-unfolding",
-    statusLabel: "Now unfolding",
+    status: "ongoing",
+    statusLabel: "Ongoing",
     type: "Boutique villa community",
     location: "Manneguda, near ORR Exit-12, Hyderabad",
     locationShort: "Manneguda · ORR Exit-12",
@@ -385,7 +376,7 @@ export const projects: Project[] = [
       {
         title: "10,500 sft clubhouse",
         line: "Pool, gym, badminton court, banquet hall and guest rooms for the community.",
-        image: og("entrance", 3840, 2160, "Squarefoot Origin entrance with the clubhouse behind"),
+        image: og("clubhouse-gate", 3058, 1705, "Squarefoot Origin clubhouse and entrance gate with the Origin logo"),
       },
     ],
     heroTreatment: "full",
@@ -401,14 +392,14 @@ export const projects: Project[] = [
     ],
     explore: [
       { title: "The community", caption: "27 villas · 2.8 acres", image: og("site-aerial", 3840, 2160, "Aerial view of the Squarefoot Origin layout") },
-      { title: "The entrance", caption: "Gated entrance · Clubhouse beyond", image: og("entrance", 3840, 2160, "Entrance gate at Squarefoot Origin with the clubhouse behind") },
+      { title: "The entrance", caption: "Gated entrance · 10,500 sft clubhouse", image: og("clubhouse-gate", 3058, 1705, "Entrance gate and clubhouse at Squarefoot Origin") },
       { title: "East facing villas", caption: "G+2 · Four bedrooms · Two-car porch", image: og("east-row", 3840, 2160, "Row of East facing villas") },
       { title: "West facing villas", caption: "G+2 · Four bedrooms · Vaastu compliant", image: og("west-row", 3840, 2160, "Row of West facing villas") },
       { title: "The clubhouse", caption: "10,500 sft · Pool, gym, banquet hall", image: og("clubhouse", 3840, 2160, "Squarefoot Origin clubhouse") },
     ],
     gallery: [
       og("east-street", 3840, 2160, "East facing villas along the street", "East facing villas"),
-      og("entrance", 3840, 2160, "Entrance gate with the clubhouse behind", "The entrance"),
+      og("clubhouse-gate", 3058, 1705, "Entrance gate and clubhouse with the Squarefoot Origin logo", "The entrance"),
       og("west-villa", 3000, 3000, "Front elevation of a West facing villa", "West facing villa"),
       og("west-garden", 3840, 2160, "West facing villas framed by trees", "West facing villas"),
       og("east-villa-corner", 3000, 3000, "Corner view of an East facing villa", "East facing villa"),
@@ -420,65 +411,55 @@ export const projects: Project[] = [
       {
         title: "The clubhouse",
         items: ["Swimming pool", "Gym", "Badminton court", "Banquet hall", "Indoor games", "Guest rooms"],
-        image: og("clubhouse", 3840, 2160, "Squarefoot Origin clubhouse elevation"),
+        image: og("clubhouse", 3840, 2160, "The 10,500 sft clubhouse at Squarefoot Origin"),
       },
     ],
     plans: [
       {
-        label: "Ground floor",
-        facts: ["Living & drawing", "Kitchen / dining", "Parent's room", "Two-car porch"],
-        image: og("plan-east-ground", 2480, 3507, "Ground floor plan of the East facing villa at Squarefoot Origin"),
+        label: "Master plan",
+        facts: ["27 villas", "2.8 acres", "10,500 sft clubhouse"],
+        image: og("plan-master", 2942, 1859, "Layout plan of Squarefoot Origin with 27 villas and the clubhouse"),
       },
       {
-        label: "First floor",
-        facts: ["Master bedroom with walk-in wardrobe", "Children's bedroom", "Family lounge", "Puja"],
-        image: og("plan-east-first", 2480, 3507, "First floor plan of the East facing villa at Squarefoot Origin"),
-      },
-      {
-        label: "Second floor",
-        facts: ["Bedroom with walk-in wardrobe", "Home theatre provision", "Pantry", "Terrace"],
-        image: og("plan-east-second", 2480, 3507, "Second floor plan of the East facing villa at Squarefoot Origin"),
-      },
-    ],
-    facings: [
-      {
-        title: "East facing",
-        line: "Floor plans for all three floors are below.",
+        label: "Type 1 · East facing",
         facts: ["G+2", "Four bedrooms", "Two-car porch", "Home theatre provision"],
-        image: og("east-villa", 3000, 3000, "East facing villa at Squarefoot Origin"),
-        plans: true,
+        image: og("plan-type-1-east", 3600, 1917, "Type 1 East facing villa: ground, first and second floor plans"),
       },
       {
-        title: "West facing",
-        line: "West facing floor plans are shared on request.",
-        facts: ["G+2", "Four bedrooms", "Vaastu compliant"],
-        image: og("west-villa", 3000, 3000, "West facing villa at Squarefoot Origin"),
+        label: "Type 2 · West facing",
+        facts: ["G+2", "Four bedrooms", "Two-car porch", "Home theatre provision"],
+        image: og("plan-type-2-west", 3600, 1911, "Type 2 West facing villa: ground, first and second floor plans"),
       },
     ],
     locationNotes: [
-      "5-minute drive from ORR Exit-12 (Bonguluru)",
-      "About 20 minutes from LB Nagar",
+      "ORR Exit-12 (Bonguluru) · 5 mins",
+      "LB Nagar · 20 mins",
+      "Aga Khan Academy · 20 mins",
+      "RGI Airport · 25 mins",
+      "0.8 km from the Hyderabad – Nagarjuna Sagar Road",
     ],
     mapQuery: "Manneguda, Telangana",
+    rera: "P02400010710",
+    reraLabel: "TG RERA",
     seo: {
       title: "Squarefoot Origin | 27 Villas near ORR Exit-12, Hyderabad",
       description:
-        "A boutique community of 27 G+2 villas on 2.8 acres with a 10,500 sft clubhouse, 5 minutes from ORR Exit-12. Book a site visit.",
+        "A boutique community of 27 East and West facing G+2 villas on 2.8 acres with a 10,500 sft clubhouse, 5 minutes from ORR Exit-12. TG RERA P02400010710.",
     },
   },
   {
     slug: "trans-elite",
     name: "Trans Elite",
     hasPage: true,
-    status: "delivered",
-    statusLabel: "Delivered · OC received",
+    status: "completed",
+    statusLabel: "Completed · OC received",
     type: "Apartments",
     location: "Beside TCS Campus, Adibatla, ORR Exit-12",
     locationShort: "Adibatla · ORR Exit-12",
     pitch: "Exclusivity and elegance, beside the TCS campus.",
     facts: ["2 & 3 BHK", "1,245 – 1,830 sft", "HMDA approved"],
     overview: [
-      "Super deluxe 2 and 3 bedroom apartments beside the TCS campus at Adibatla. Delivered, and home to families today.",
+      "Super deluxe 2 and 3 bedroom apartments beside the TCS campus at Adibatla. Completed, and home to families today.",
     ],
     highlights: [
       { title: "Beside TCS Adibatla", line: "Next to the area's biggest landmarks." },
@@ -517,24 +498,24 @@ export const projects: Project[] = [
     mapQuery: "TCS Adibatla, Telangana",
     brochure: "trans-elite",
     seo: {
-      title: "Trans Elite, Adibatla | Delivered Apartments | Squarefoot Realty",
+      title: "Trans Elite, Adibatla | Completed Apartments | Squarefoot Realty",
       description:
-        "Trans Elite: 2 & 3 BHK super deluxe apartments beside the TCS campus, Adibatla. Delivered with occupancy certificate.",
+        "Trans Elite: 2 & 3 BHK super deluxe apartments beside the TCS campus, Adibatla. Completed with occupancy certificate.",
     },
   },
   {
     slug: "challa-elite",
     name: "Challa Elite",
     hasPage: true,
-    status: "delivered",
-    statusLabel: "Delivered · OC received",
+    status: "completed",
+    statusLabel: "Completed · OC received",
     type: "Apartments",
     location: "Old Challa Gardens, Tukkuguda, ORR Exit-14",
     locationShort: "Tukkuguda · ORR Exit-14",
     pitch: "For those looking for the perfect home.",
     facts: ["2 & 3 BHK", "1,150 – 1,895 sft", "HMDA approved"],
     overview: [
-      "Super deluxe 2 and 3 bedroom apartments at Tukkuguda, inside the ORR. Delivered, and home to families today.",
+      "Super deluxe 2 and 3 bedroom apartments at Tukkuguda, inside the ORR. Completed, and home to families today.",
     ],
     highlights: [
       { title: "Inside the ORR", line: "About 10 minutes to the airport, Fab City and Wonderla." },
@@ -580,17 +561,17 @@ export const projects: Project[] = [
     mapQuery: "Tukkuguda, Telangana",
     brochure: "challa-elite",
     seo: {
-      title: "Challa Elite, Tukkuguda | Delivered Apartments | Squarefoot Realty",
+      title: "Challa Elite, Tukkuguda | Completed Apartments | Squarefoot Realty",
       description:
-        "Challa Elite: 2 & 3 BHK super deluxe apartments at Tukkuguda, inside the ORR. Delivered with occupancy certificate.",
+        "Challa Elite: 2 & 3 BHK super deluxe apartments at Tukkuguda, inside the ORR. Completed with occupancy certificate.",
     },
   },
   {
     slug: "trans-arcade",
     name: "Trans Arcade",
     hasPage: false,
-    status: "delivered",
-    statusLabel: "Delivered · OC received",
+    status: "completed",
+    statusLabel: "Completed · OC received",
     type: "Commercial",
     location: "Adibatla, ORR Exit-12",
     locationShort: "Adibatla · ORR Exit-12",
@@ -608,8 +589,8 @@ export const projects: Project[] = [
     slug: "lokeshwari-residency",
     name: "Lokeshwari Residency",
     hasPage: false,
-    status: "delivered",
-    statusLabel: "Delivered · OC received",
+    status: "completed",
+    statusLabel: "Completed · OC received",
     type: "Residential",
     location: "Habsiguda, Hyderabad",
     locationShort: "Habsiguda",
@@ -621,16 +602,16 @@ export const projects: Project[] = [
 
 export const getProject = (slug: string) => projects.find((p) => p.slug === slug);
 export const pageProjects = projects.filter((p) => p.hasPage);
-export const activeProjects = projects.filter((p) => p.status !== "delivered");
-export const deliveredProjects = projects.filter((p) => p.status === "delivered");
+export const activeProjects = projects.filter((p) => p.status !== "completed");
+export const deliveredProjects = projects.filter((p) => p.status === "completed");
 
 /** The header's Projects menu (desktop drop-down and phone menu): ongoing first, then completed, in the client's order. */
 export const menuProjects = ["squarefoot-origin", "the-urban-ranch", "the-square", "challa-elite", "trans-elite", "trans-arcade"]
   .map((slug) => getProject(slug))
   .filter((p): p is Project => Boolean(p));
-/** Projects without their own page (Trans Arcade) open the delivered list on the Projects page. */
+/** Projects without their own page (Trans Arcade) open the completed list on the Projects page. */
 export const menuHref = (p: Project) => (p.hasPage ? `/projects/${p.slug}` : "/projects#delivered");
-export const menuStatus = (p: Project) => (p.status === "delivered" ? "Completed" : "Ongoing");
+export const menuStatus = (p: Project) => (p.status === "completed" ? "Completed" : "Ongoing");
 
 /** Options for enquiry forms. Mirrors the dropdown in the approved copy. */
 /** Options for enquiry forms, in the order the "I am interested in" list shows them.
