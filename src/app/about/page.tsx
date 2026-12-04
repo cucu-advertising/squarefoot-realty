@@ -82,7 +82,7 @@ export default function About() {
               <span className="inline-img" aria-hidden>
                 <Image src="/images/the-square/terrace-view.jpg" alt="" width={160} height={70} sizes="160px" />
               </span>
-              A Hyderabad developer shaped by partners who have spent a generation turning land into landmarks.
+              A Hyderabad developer shaped by partners who have spent a generation turning lands into landmarks.
             </h2>
             <div className="statement__foot" data-reveal="fade">
               <div className="evo" style={{ border: 0, padding: 0 }}>

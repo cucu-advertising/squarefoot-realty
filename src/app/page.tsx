@@ -61,7 +61,7 @@ export default function Home() {
         <Collage
           label="Our philosophy"
           title="A great home looks beyond its walls."
-          line="Open skies, green landscapes and the possibilities of each new morning, in every community we build."
+          line="Open skies, green landscapes and endless possibilities every morning, in every community we build."
           images={collage}
         />
       </div>

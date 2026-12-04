@@ -46,6 +46,12 @@ check("Unknown project 404", (await fetch(`${BASE}/projects/nope`)).status === 4
 {
   const html = await (await fetch(`${BASE}/about`)).text();
   check("About page shows both co-founders", ["Ashok Reddy Alugonda", "Vishwateja Reddy Alugonda", "Novartis and Swiggy", "CBIT, Hyderabad (1985)"].every((t) => html.includes(t)));
+  check("About: 'turning lands into landmarks'", html.includes("spent a generation turning lands into landmarks.") && !html.includes("turning land into"));
+  const home = await (await fetch(`${BASE}/`)).text();
+  check("Home: 'endless possibilities every morning'", home.includes("Open skies, green landscapes and endless possibilities every morning, in every community we build.") && !home.includes("each new morning"));
+  const contact = await (await fetch(`${BASE}/contact`)).text();
+  check("Contact: 'Corporate office' with its map pinned on the office", contact.includes("Corporate office") && contact.includes("q=17.2142192%2C78.5461665") && contact.includes("destination=17.2142192%2C78.5461665"));
+  check("Contact: no sharer's start point from the office link", !contact.includes("17.5312855") && !contact.includes("maps/dir/17."));
 }
 
 // ---------- Brochure files are not public ----------

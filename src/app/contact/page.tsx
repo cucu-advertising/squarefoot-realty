@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import ContactForm from "@/components/ContactForm";
+import MapEmbed from "@/components/MapEmbed";
+import { officePin } from "@/lib/sites";
 import { site, telHref, waHref } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -31,8 +33,13 @@ export default function Contact() {
           <aside className="contact__aside" aria-label="Contact details" data-reveal="fade" data-delay="0.1">
             <dl>
               <div>
-                <dt>Office</dt>
-                <dd style={{ whiteSpace: "pre-line" }}>{c.office ?? "Hyderabad, Telangana"}</dd>
+                <dt>Corporate office</dt>
+                <dd>
+                  <p style={{ whiteSpace: "pre-line" }}>{c.office ?? "Hyderabad, Telangana"}</p>
+                  <div className="contact__map">
+                    <MapEmbed point={officePin} label="Squarefoot Realty corporate office" note="Pinned on our corporate office." />
+                  </div>
+                </dd>
               </div>
               {c.siteOffice && (
                 <div>

@@ -727,6 +727,7 @@ html.pin .slides__item:nth-child(even) .slides__text { order: 2; }
 .contact__aside dd a:hover { color: var(--brick); }
 .contact-page { padding-top: calc(var(--header-h) + var(--section-y)); }
 .contact__head { margin-bottom: var(--sp-5); }
+.contact__map { margin-top: var(--sp-3); }
 .contact__img { position: relative; aspect-ratio: 4 / 3; border-radius: var(--radius); overflow: hidden; }
 .contact__img img { object-fit: cover; }
 .contact__img figcaption { position: absolute; left: 14px; bottom: 12px; font-size: var(--f-label); letter-spacing: 0.2em; text-transform: uppercase; color: var(--paper); }
