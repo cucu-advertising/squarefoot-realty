@@ -4,10 +4,23 @@ import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { enquiryOptions } from "@/lib/projects";
 import { validateEnquiry, type EnquiryKind, type FieldErrors } from "@/lib/validation";
+import { sizeLabel, type AvailableBrochure } from "@/lib/brochureCatalog";
+
+/** One unlocked brochure, as returned by the server after a successful brochure request. */
+export interface BrochureDownload {
+  slug: string;
+  title: string;
+  project: string;
+  pages: number;
+  bytes: number;
+  downloadName: string;
+  url: string;
+}
 
 export interface EnquirySuccess {
   ok: true;
   id: string;
+  downloads?: BrochureDownload[];
   downloadUrl?: string;
   projectName?: string;
 }
@@ -21,6 +34,10 @@ interface Props {
   source: string;
   submitLabel: string;
   dark?: boolean;
+  /** Brochure form: the brochures to choose from (shown as tick boxes instead of the project list). */
+  brochureChoices?: AvailableBrochure[];
+  /** Brochures ticked to begin with. */
+  initialBrochures?: string[];
   onSuccess: (r: EnquirySuccess) => void;
 }
 
@@ -38,10 +55,13 @@ export default function EnquiryForm({
   source,
   submitLabel,
   dark,
+  brochureChoices,
+  initialBrochures,
   onSuccess,
 }: Props) {
   const uid = useId();
   const [values, setValues] = useState({ name: "", email: "", phone: "", project, message: "", visitTime: "", consent: false, company: "" });
+  const [brochures, setBrochures] = useState<string[]>(initialBrochures ?? []);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
   const [serverError, setServerError] = useState("");
@@ -50,7 +70,21 @@ export default function EnquiryForm({
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => setValues((v) => ({ ...v, project })), [project]);
+  const initialKey = (initialBrochures ?? []).join(",");
+  useEffect(() => {
+    if (initialKey) setBrochures(initialKey.split(","));
+  }, [initialKey]);
 
+  const toggleBrochure = (slug: string) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    const on = e.target.checked;
+    setBrochures((list) => {
+      const next = on ? [...list, slug] : list.filter((b) => b !== slug);
+      // Keep the catalogue order, so the downloads are listed the way the choices were.
+      return (brochureChoices ?? []).map((b) => b.slug).filter((b) => next.includes(b));
+    });
+    if (errors.brochures) setErrors((er) => ({ ...er, brochures: undefined }));
+  };
+  const askBrochures = kind === "brochure" && brochureChoices !== undefined;
   const set = (k: keyof typeof values) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const value = e.target.type === "checkbox" ? (e.target as HTMLInputElement).checked : e.target.value;
     setValues((v) => ({ ...v, [k]: value }));
@@ -60,7 +94,8 @@ export default function EnquiryForm({
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (status === "sending") return;
-    const check = validateEnquiry({ ...values, kind });
+    const payload = askBrochures ? { ...values, brochures, project: brochures[0] ?? "" } : values;
+    const check = validateEnquiry({ ...payload, kind });
     if (!check.ok) {
       setErrors(check.errors);
       const first = Object.keys(check.errors)[0];
@@ -74,7 +109,7 @@ export default function EnquiryForm({
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          ...values,
+          ...payload,
           kind,
           source,
           page: window.location.pathname,
@@ -91,6 +126,8 @@ export default function EnquiryForm({
         return;
       }
       setStatus("idle");
+      // A later request from this form is a new submission, not a repeat of this one.
+      submissionId.current = newId();
       onSuccess(data as EnquirySuccess);
     } catch {
       setServerError("We couldn't reach the server. Please check your connection and try again.");
@@ -111,6 +148,7 @@ export default function EnquiryForm({
   });
 
   const sending = status === "sending";
+  const label = askBrochures && brochures.length > 1 ? submitLabel.replace(/brochure$/, "brochures") : submitLabel;
 
   return (
     <form ref={formRef} className={`form ${dark ? "on-dark" : ""}`} onSubmit={submit} noValidate aria-busy={sending}>
@@ -137,7 +175,42 @@ export default function EnquiryForm({
           {err("email")}
         </div>
       </div>
-      {!lockProject && (
+      {askBrochures && (
+        <fieldset className={`field bro-pick ${errors.brochures ? "has-error" : ""}`} aria-describedby={errors.brochures ? `${uid}-brochures-err` : undefined}>
+          <legend>
+            Brochures <span className="req" aria-hidden>*</span>
+            <span className="bro-pick__hint"> Tick one or more</span>
+          </legend>
+          <div className="bro-pick__list">
+            {brochureChoices!.map((b) => (
+              <label key={b.slug} className="bro-opt" htmlFor={`${uid}-bro-${b.slug}`}>
+                <input
+                  id={`${uid}-bro-${b.slug}`}
+                  name="brochures"
+                  type="checkbox"
+                  value={b.slug}
+                  checked={brochures.includes(b.slug)}
+                  onChange={toggleBrochure(b.slug)}
+                  aria-invalid={errors.brochures ? true : undefined}
+                />
+                <span className="check__box" aria-hidden>
+                  <svg viewBox="0 0 12 10">
+                    <path d="M1 5l3.5 3.5L11 1" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                  </svg>
+                </span>
+                <span className="bro-opt__text">
+                  <span className="bro-opt__t">{b.title}</span>
+                  <span className="bro-opt__m">
+                    PDF · {b.pages} pages · {sizeLabel(b.bytes)}
+                  </span>
+                </span>
+              </label>
+            ))}
+          </div>
+          {err("brochures")}
+        </fieldset>
+      )}
+      {!lockProject && !askBrochures && (
         <div className={`field ${errors.project ? "has-error" : ""}`}>
           <label htmlFor={`${uid}-project`}>
             I am interested in <span className="req" aria-hidden>*</span>
@@ -146,7 +219,7 @@ export default function EnquiryForm({
             <option value="" disabled>
               Choose one
             </option>
-                        {enquiryOptions.filter((o) => !o.hidden || o.value === values.project).map((o) => (
+            {enquiryOptions.filter((o) => !o.hidden || o.value === values.project).map((o) => (
               <option key={o.value} value={o.value}>
                 {o.label}
               </option>
@@ -203,7 +276,7 @@ export default function EnquiryForm({
             </>
           ) : (
             <>
-              {submitLabel} <span className="arr" aria-hidden>{kind === "brochure" ? "↓" : "↗"}</span>
+              {label} <span className="arr" aria-hidden>{kind === "brochure" ? "↓" : "↗"}</span>
             </>
           )}
         </button>

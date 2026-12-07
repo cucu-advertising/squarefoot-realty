@@ -37,7 +37,7 @@ const post = (body, headers = {}) =>
   });
 
 // ---------- Routes ----------
-for (const p of ["/", "/about", "/projects", "/contact", "/privacy", "/sitemap.xml", "/robots.txt",
+for (const p of ["/", "/about", "/projects", "/contact", "/brochures", "/privacy", "/sitemap.xml", "/robots.txt",
   "/projects/squarefoot-origin", "/projects/the-square", "/projects/the-urban-ranch", "/projects/trans-elite", "/projects/challa-elite"]) {
   const r = await fetch(BASE + p);
   check(`GET ${p}`, r.status === 200, String(r.status));
@@ -57,13 +57,20 @@ check("Unknown project 404", (await fetch(`${BASE}/projects/nope`)).status === 4
 }
 
 // ---------- Brochure files are not public ----------
-for (const p of ["/the-square.pdf", "/brochures/the-square.pdf", "/private/brochures/the-square.pdf", "/api/brochure/the-square"]) {
+for (const p of ["/the-square.pdf", "/brochures/the-square.pdf", "/private/brochures/the-square.pdf", "/private/brochures/the-urban-ranch.pdf", "/api/brochure/the-square", "/api/brochure/squarefoot-origin"]) {
   const r = await fetch(BASE + p, { redirect: "manual", headers: { accept: "application/json" } });
   check(`No public access ${p}`, r.status === 403 || r.status === 404, String(r.status));
 }
 {
   const r = await fetch(`${BASE}/api/brochure/the-square`, { redirect: "manual", headers: { accept: "text/html" } });
-  check("Ungated browser hit redirects to project form", r.status === 303 && r.headers.get("location")?.includes("/projects/the-square"), `${r.status} ${r.headers.get("location")}`);
+  check("Ungated browser hit redirects to the brochure form", r.status === 303 && r.headers.get("location")?.includes("/brochures?project=the-square"), `${r.status} ${r.headers.get("location")}`);
+  const html = await (await fetch(`${BASE}/brochures`)).text();
+  check("Brochure page names all three brochures", ["The Square brochure", "The Urban Ranch brochure", "Squarefoot Origin brochure"].every((t) => html.includes(t)));
+  check("Brochure page has no link to a PDF or download URL", !/\/api\/brochure\/|token=|private\/brochures|sft-brochures|href="[^"]*\.pdf/i.test(html));
+  for (const slug of ["trans-elite", "challa-elite"]) {
+    const x = await fetch(`${BASE}/api/brochure/${slug}`, { redirect: "manual", headers: { accept: "application/json" } });
+    check(`No brochure offered for ${slug}`, x.status === 404, String(x.status));
+  }
 }
 
 // ---------- Validation & spam ----------
@@ -77,8 +84,11 @@ check("Too-fast submission rejected", (await post(valid({ startedAt: Date.now() 
 check("Cross-origin POST rejected", (await post(valid(), { origin: "https://evil.example" })).status === 403);
 check("Unknown project rejected", (await post(valid({ project: "made-up" }))).status === 422);
 {
-  const r = await post(valid({ project: "squarefoot-origin" }));
-  check("Brochure request for project without brochure → 404 state", r.status === 404, String(r.status));
+  const r = await post(valid({ project: "layouts-plots" }));
+  const j = await r.json();
+  check("Brochure request without a brochure chosen → field error", r.status === 422 && Boolean(j.fields?.brochures), `${r.status} ${JSON.stringify(j.fields)}`);
+  const r2 = await post(valid({ brochures: ["trans-elite"], project: "trans-elite" }));
+  check("Brochure that is not offered → rejected", r2.status === 422 || r2.status === 404, String(r2.status));
 }
 
 // ---------- Successful gated flow ----------
@@ -109,7 +119,7 @@ check("Lead recorded once", leadCount() === before + 1, `${before} → ${leadCou
 }
 {
   const token = new URL(BASE + j1.downloadUrl).searchParams.get("token");
-  const r = await fetch(`${BASE}/api/brochure/challa-elite?token=${encodeURIComponent(token)}`, { headers: { accept: "application/json" } });
+  const r = await fetch(`${BASE}/api/brochure/squarefoot-origin?token=${encodeURIComponent(token)}`, { headers: { accept: "application/json" } });
   check("Token for one project cannot unlock another", r.status === 403, String(r.status));
   const tampered = token.slice(0, -3) + (token.endsWith("AAA") ? "BBB" : "AAA");
   const r2 = await fetch(`${BASE}/api/brochure/the-square?token=${encodeURIComponent(tampered)}`, { headers: { accept: "application/json" } });
@@ -120,15 +130,25 @@ check("Lead recorded once", leadCount() === before + 1, `${before} → ${leadCou
   check("Session cookie marks brochure unlocked", s.unlocked === true);
   const r = await fetch(`${BASE}/api/brochure/the-square`, { headers: { cookie, accept: "application/json" } });
   check("Session cookie re-download works without re-entering details", r.status === 200);
-  const r2 = await fetch(`${BASE}/api/brochure/challa-elite`, { headers: { cookie, accept: "application/json" } });
+  const r2 = await fetch(`${BASE}/api/brochure/the-urban-ranch`, { headers: { cookie, accept: "application/json" } });
   check("Session cookie does not unlock other projects", r2.status === 403);
 }
-for (const slug of ["challa-elite", "trans-elite"]) {
-  const r = await post(valid({ project: slug }));
+{
+  // Two brochures in one request: one link each, each the right file, with a clear file name.
+  const r = await post(valid({ project: "", brochures: ["the-urban-ranch", "squarefoot-origin"] }));
   const j = await r.json();
-  const d = await fetch(BASE + j.downloadUrl);
-  const buf = Buffer.from(await d.arrayBuffer());
-  check(`Correct brochure for ${slug}`, sha(buf) === sha(fs.readFileSync(`private/brochures/${slug}.pdf`)), `${buf.length}B`);
+  check("Two brochures in one request → two links", r.status === 200 && j.downloads?.length === 2 && j.downloads[0].slug === "the-urban-ranch" && j.downloads[1].slug === "squarefoot-origin", JSON.stringify(j).slice(0, 160));
+  const names = { "the-urban-ranch": "The-Urban-Ranch-Brochure-Squarefoot-Realty.pdf", "squarefoot-origin": "Squarefoot-Origin-Brochure-Squarefoot-Realty.pdf" };
+  for (const d of j.downloads ?? []) {
+    const res = await fetch(BASE + d.url);
+    const buf = Buffer.from(await res.arrayBuffer());
+    check(`Correct brochure for ${d.slug}`, sha(buf) === sha(fs.readFileSync(`private/brochures/${d.slug}.pdf`)) && (res.headers.get("content-disposition") ?? "").includes(names[d.slug]), `${buf.length}B ${res.headers.get("content-disposition")}`);
+  }
+  const lead = JSON.parse(fs.readFileSync(LEADS, "utf8").trim().split("\n").pop());
+  check("Lead records which brochures were asked for", JSON.stringify(lead.brochures) === JSON.stringify(["the-urban-ranch", "squarefoot-origin"]) && lead.project === "the-urban-ranch");
+  const c2 = r.headers.get("set-cookie")?.split(";")[0];
+  const both = await Promise.all(["the-urban-ranch", "squarefoot-origin", "the-square"].map((s) => fetch(`${BASE}/api/brochure/${s}`, { headers: { cookie: c2, accept: "application/json" } }).then((x) => x.status)));
+  check("Cookie unlocks exactly the brochures asked for", both.join() === "200,200,403", both.join());
 }
 {
   const r = await post(valid({ kind: "contact", project: "squarefoot-origin", message: "Site visit please" }));
@@ -146,6 +166,46 @@ const ready = async (page) => {
 };
 const toY = (page, y) => page.evaluate((y) => (window.__lenis ? window.__lenis.scrollTo(y, { immediate: true, force: true }) : window.scrollTo(0, y)), y);
 
+// Brochure page: choose, send details, then (and only then) download
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => consoleErrors.push(e.message));
+  await page.goto(`${BASE}/brochures?project=the-square`, { waitUntil: "networkidle" });
+  await ready(page);
+  const box = (name) => page.getByRole("checkbox", { name: new RegExp(name) });
+  check("Brochure form ticks the project you came from", (await box("The Square brochure").isChecked()) && !(await box("The Urban Ranch brochure").isChecked()) && !(await box("Squarefoot Origin brochure").isChecked()));
+  check("Brochure choices show pages and size", /PDF · 27 pages · \d+ MB/.test(await page.locator(".bro-opt").first().innerText()));
+  check("No download links before the form is sent", (await page.locator('a[href*="/api/brochure/"], a[href*=".pdf"], a[download]').count()) === 0);
+  await box("The Square brochure").uncheck();
+  await page.getByLabel(/Full name/).fill("Brochure Tester");
+  await page.getByLabel(/Mobile number/).fill("9876501234");
+  await page.getByLabel(/^Email/).fill("brochure.tester@example.com");
+  await page.getByRole("checkbox", { name: /I agree/ }).check();
+  await sleep(2600);
+  await page.getByRole("button", { name: /Get the brochure/ }).click();
+  check("Sending with no brochure ticked shows an error, no download", (await page.getByText("Please choose at least one brochure.").count()) === 1 && (await page.locator("a[download]").count()) === 0);
+  await box("The Square brochure").check();
+  await box("The Urban Ranch brochure").check();
+  check("Button says brochures when two are ticked", (await page.getByRole("button", { name: /Get the brochures/ }).count()) === 1);
+  const leadsBefore = leadCount();
+  await page.getByRole("button", { name: /Get the brochures/ }).click();
+  await page.getByRole("heading", { name: "Your brochures are ready." }).waitFor({ timeout: 10000 });
+  const links = page.locator(".bro-dl a");
+  check("After sending: one named download per chosen brochure", (await links.count()) === 2 && (await links.nth(0).innerText()).includes("The Square brochure") && (await links.nth(1).innerText()).includes("The Urban Ranch brochure"));
+  check("Brochure enquiry recorded as a lead", leadCount() === leadsBefore + 1);
+  const [dl] = await Promise.all([page.waitForEvent("download"), links.nth(1).click()]);
+  const saved = await dl.path();
+  check("Download saves the right brochure under its clear name", dl.suggestedFilename() === "The-Urban-Ranch-Brochure-Squarefoot-Realty.pdf" && sha(fs.readFileSync(saved)) === sha(fs.readFileSync("private/brochures/the-urban-ranch.pdf")), dl.suggestedFilename());
+  await page.getByRole("button", { name: "Get another brochure" }).click();
+  check("'Get another brochure' keeps the details filled in", (await page.getByLabel(/Full name/).inputValue()) === "Brochure Tester");
+  // Phone layout: no sideways scroll on the brochure page.
+  await page.setViewportSize({ width: 375, height: 760 });
+  await sleep(400);
+  check("Brochure page fits a phone screen", await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  await ctx.close();
+}
+
 // Desktop
 {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -154,7 +214,9 @@ const toY = (page, y) => page.evaluate((y) => (window.__lenis ? window.__lenis.s
   page.on("pageerror", (e) => consoleErrors.push(e.message));
   await page.goto(`${BASE}/projects/the-square`, { waitUntil: "networkidle" });
   await ready(page);
-  check("No brochure download buttons on project pages", (await page.getByText(/download brochure/i).count()) === 0);
+  const heroBro = page.locator(".hero").getByRole("link", { name: /Download brochure/ });
+  check("Hero 'Download brochure' leads to the brochure form for this project", (await heroBro.getAttribute("href")) === "/brochures?project=the-square", String(await heroBro.getAttribute("href")));
+  check("Project page has no direct brochure file link", (await page.locator('a[href*=".pdf"], a[href*="/api/brochure/"]').count()) === 0);
   const heroEnquire = page.locator(".hero").getByRole("link", { name: /Enquire now/ });
   check("Hero 'Enquire now' leads to the contact page for this project", (await heroEnquire.getAttribute("href")) === "/contact?project=the-square", String(await heroEnquire.getAttribute("href")));
   check("No 'next project' section at the end of a project", (await page.locator(".nextp").count()) === 0);
@@ -328,7 +390,7 @@ const toY = (page, y) => page.evaluate((y) => (window.__lenis ? window.__lenis.s
   check("Projects move sideways as you scroll; the arrow steps to the next one", x1 < x0 - 200, `${x0} → ${x1}`);
   check("Sliding rows show a scroll hint", (await page.locator(".prail .harrows__hint").innerText()).toUpperCase().includes("SCROLL"));
   check("Delivered projects are text cards, not images", (await page.locator(".reel__card img").count()) === 0 && (await page.locator(".reel__info").count()) === 4);
-  check("No brochure download buttons on the home page", (await page.getByText(/download brochure/i).count()) === 0);
+  check("Home page has no brochure download button (footer link only)", (await page.locator("main").getByText(/download brochure/i).count()) === 0 && (await page.locator("footer").getByRole("link", { name: "Download brochures" }).getAttribute("href")) === "/brochures");
   check("Home closing offers Enquire now (contact page)", (await page.locator(".closing").getByRole("link", { name: /Enquire now/ }).getAttribute("href")) === "/contact");
   const footer = page.locator("footer");
   const mapPins = await page.locator(".fmap__pin:not(.fmap__pin--airport)").evaluateAll((els) => els.map((e) => `${e.textContent}>${e.getAttribute("href")}`));

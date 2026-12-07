@@ -3,6 +3,8 @@ import ContactForm from "@/components/ContactForm";
 import MapEmbed from "@/components/MapEmbed";
 import { officePin } from "@/lib/sites";
 import { site, telHref, waHref } from "@/lib/site";
+import Link from "next/link";
+import { availableBrochures } from "@/lib/brochures";
 
 export const metadata: Metadata = {
   title: "Contact Squarefoot Realty | Hyderabad",
@@ -60,6 +62,14 @@ export default function Contact() {
                   <dt>Email</dt>
                   <dd>
                     <a href={`mailto:${c.email}`}>{c.email}</a>
+                  </dd>
+                </div>
+              )}
+              {availableBrochures().length > 0 && (
+                <div>
+                  <dt>Brochures</dt>
+                  <dd>
+                    <Link href="/brochures">Download project brochures</Link>
                   </dd>
                 </div>
               )}

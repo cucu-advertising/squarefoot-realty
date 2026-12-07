@@ -36,6 +36,7 @@ export default function Slides({ items, fallbackImage, brandRed }: { items: High
                   <p className="t-lead" style={{ marginTop: "var(--sp-2)", opacity: 0.85, maxWidth: "32ch" }}>
                     {h.line}
                   </p>
+                  {h.note && <p className="slides__note">{h.note}</p>}
                 </div>
               </div>
               {img && !brandRed ? (

@@ -5,7 +5,7 @@ import { unlockedFromCookie, ACCESS_COOKIE } from "@/lib/tokens";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Lets the modal skip the form when this visitor already unlocked the brochure this session. */
+/** Whether a brochure is on the server, and whether this visitor already unlocked it this session. */
 export async function GET(req: NextRequest) {
   const slug = req.nextUrl.searchParams.get("project") ?? "";
   const available = Boolean(getBrochure(slug));

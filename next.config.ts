@@ -34,7 +34,9 @@ const nextConfig: NextConfig = {
   },
   // Gated brochures live outside /public and must ship with the server bundle.
   outputFileTracingIncludes: {
-    "/api/brochure/[slug]": ["./private/brochures/**/*"],
+    "/api/brochure/[slug]": ["./private/brochures/*.pdf"],
+    "/api/enquiry": ["./private/brochures/*.pdf"],
+    "/api/brochure-status": ["./private/brochures/*.pdf"],
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

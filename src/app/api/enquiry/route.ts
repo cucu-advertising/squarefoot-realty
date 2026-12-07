@@ -2,7 +2,6 @@ import { NextResponse, type NextRequest } from "next/server";
 import crypto from "node:crypto";
 import { validateEnquiry } from "@/lib/validation";
 import { deliverLead, CONSENT_TEXT, type Lead } from "@/lib/leads";
-import { getProject } from "@/lib/projects";
 import { getBrochure } from "@/lib/brochures";
 import { rateLimited, previousSubmission, rememberSubmission } from "@/lib/rateLimit";
 import {
@@ -61,9 +60,10 @@ export async function POST(req: NextRequest) {
   }
   const data = parsed.data;
 
-  const brochure = data.kind === "brochure" ? getBrochure(data.project) : undefined;
-  if (data.kind === "brochure" && !brochure) {
-    return NextResponse.json({ ok: false, error: "A brochure is not available for this project yet." }, { status: 404 });
+  // Every brochure asked for must be on the server, or nothing is unlocked.
+  const brochures = (data.brochures ?? []).map((slug) => getBrochure(slug));
+  if (data.kind === "brochure" && (!brochures.length || brochures.some((b) => !b))) {
+    return NextResponse.json({ ok: false, error: "This brochure is not available right now. Please call us and we will send it to you." }, { status: 404 });
   }
 
   const now = new Date().toISOString();
@@ -87,16 +87,26 @@ export async function POST(req: NextRequest) {
   }
 
   const payload: Record<string, unknown> = { ok: true, id: lead.id };
-  const res = NextResponse.json(payload);
+  const unlockedNow = brochures.filter((b) => b !== undefined);
 
-  if (brochure) {
-    const token = createToken({ p: data.project }, DOWNLOAD_TTL_S);
-    payload.downloadUrl = `/api/brochure/${data.project}?token=${encodeURIComponent(token)}`;
-    payload.projectName = getProject(data.project)?.name;
+  if (unlockedNow.length) {
+    // One short-lived link per brochure, plus a session cookie so the links keep working if reopened.
+    const downloads = unlockedNow.map((b) => ({
+      slug: b.slug,
+      title: b.title,
+      project: b.project,
+      pages: b.pages,
+      bytes: b.bytes,
+      downloadName: b.downloadName,
+      url: `/api/brochure/${b.slug}?token=${encodeURIComponent(createToken({ p: b.slug }, DOWNLOAD_TTL_S))}`,
+    }));
+    payload.downloads = downloads;
+    payload.downloadUrl = downloads[0].url;
+    payload.projectName = downloads[0].project;
     const unlocked = new Set(unlockedFromCookie(req.cookies.get(ACCESS_COOKIE)?.value));
-    unlocked.add(data.project);
-    const cookieRes = NextResponse.json(payload);
-    cookieRes.cookies.set(ACCESS_COOKIE, createToken({ projects: [...unlocked] }, ACCESS_TTL_S), {
+    for (const b of unlockedNow) unlocked.add(b.slug);
+    const res = NextResponse.json(payload);
+    res.cookies.set(ACCESS_COOKIE, createToken({ projects: [...unlocked] }, ACCESS_TTL_S), {
       httpOnly: true,
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
@@ -104,9 +114,9 @@ export async function POST(req: NextRequest) {
       maxAge: ACCESS_TTL_S,
     });
     if (submissionId) rememberSubmission(submissionId, payload);
-    return cookieRes;
+    return res;
   }
 
   if (submissionId) rememberSubmission(submissionId, payload);
-  return res;
+  return NextResponse.json(payload);
 }

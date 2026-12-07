@@ -14,3 +14,6 @@ preview-v3
 .next-static
 out
 hostinger-upload
+
+# Brochure PDFs are gated downloads: never commit them (this repository is public).
+private/brochures/*.pdf

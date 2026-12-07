@@ -20,10 +20,10 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ slug: strin
   const byCookie = unlockedFromCookie(req.cookies.get(ACCESS_COOKIE)?.value).includes(slug);
 
   if (!byToken && !byCookie) {
-    // Not authorised: send people back to the project page where the form lives.
+    // Not authorised: send people to the brochure form, with this brochure ticked.
     const accept = req.headers.get("accept") ?? "";
     if (accept.includes("text/html")) {
-      return NextResponse.redirect(new URL(`/projects/${slug}?brochure=1#brochure`, req.url), 303);
+      return NextResponse.redirect(new URL(`/brochures?project=${slug}`, req.url), 303);
     }
     return NextResponse.json({ error: "Please submit the enquiry form to download this brochure." }, { status: 403 });
   }

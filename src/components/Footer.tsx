@@ -3,12 +3,14 @@ import { LogoHorizontal } from "./Logo";
 import ProjectsMap from "./ProjectsMap";
 import { site, telHref } from "@/lib/site";
 import { pageProjects, getProject } from "@/lib/projects";
+import { availableBrochures } from "@/lib/brochures";
 
 /** Footer as a bordered card on sand (reference pattern), with Squarefoot's own content and legal lines. */
 export default function Footer() {
   const c = site.contact;
   const arcade = getProject("trans-arcade");
   const hasContact = c.phone || c.email || c.office;
+  const hasBrochures = availableBrochures().length > 0;
   return (
     <footer className="footer" data-head="light">
       <div className="footer__card">
@@ -69,6 +71,11 @@ export default function Footer() {
               <li>
                 <Link href="/contact">Send an enquiry</Link>
               </li>
+              {hasBrochures && (
+                <li>
+                  <Link href="/brochures">Download brochures</Link>
+                </li>
+              )}
               {site.social.map((s) => (
                 <li key={s.label}>
                   <a href={s.href} target="_blank" rel="noopener noreferrer">

@@ -7,6 +7,9 @@
  * Every enquiry is saved to a private CSV OUTSIDE the website folder and, when the two
  * settings below are filled in, emailed to you. The visitor only sees "thank you" when at
  * least one of the two worked.
+ *
+ * Brochure requests (from /brochures/) also get one signed download link per brochure, made by
+ * sft-brochures/lib.php, but only after the enquiry has been saved or emailed.
  */
 
 // ===================== SETTINGS: edit these two lines =====================
@@ -134,9 +137,36 @@ if (mb_strlen($name) < 2 || !preg_match("/^\\p{L}[\\p{L} .'-]*$/u", $name)) $err
 if (!preg_match('/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/', $email)) $errors['email'] = 'Please enter a valid email address.';
 $phone = normalise_phone($phoneRaw);
 if (!$phone) $errors['phone'] = 'Please enter a valid mobile number.';
-if (!isset($PROJECTS[$project])) $errors['project'] = 'Please choose a project.';
+
+// Brochure request: which brochures (mirrors validateEnquiry). Only names that look like a slug count.
+$brochures = [];
+if ($kind === 'brochure') {
+    $asked = is_array($body['brochures'] ?? null) ? $body['brochures'] : [];
+    foreach ($asked as $b) {
+        if (is_string($b) && preg_match('/^[a-z0-9-]{1,40}$/', $b) && !in_array($b, $brochures, true) && count($brochures) < 10) $brochures[] = $b;
+    }
+    if (!$brochures && preg_match('/^[a-z0-9-]{1,40}$/', $project)) $brochures = [$project];
+    if (!$brochures) $errors['brochures'] = 'Please choose at least one brochure.';
+    elseif (!in_array($project, $brochures, true)) $project = $brochures[0];
+}
+if (!isset($PROJECTS[$project]) && !isset($errors['brochures'])) $errors['project'] = 'Please choose a project.';
 if (!$consent) $errors['consent'] = 'Please confirm we may contact you.';
 if ($errors) reply(422, ['ok' => false, 'error' => 'Please check the highlighted fields.', 'fields' => $errors]);
+
+// Every brochure asked for must be on the server (and links must be signable), or nothing is unlocked.
+$brochureMap = [];
+if ($kind === 'brochure') {
+    $lib = __DIR__ . '/sft-brochures/lib.php';
+    if (is_file($lib)) {
+        require_once $lib;
+        $brochureMap = sft_brochure_map();
+    }
+    $missing = array_diff($brochures, array_keys($brochureMap));
+    if ($missing || !function_exists('sft_key') || sft_key() === '') {
+        reply(404, ['ok' => false, 'error' => 'This brochure is not available right now. Please call us and we will send it to you.']);
+    }
+}
+$brochureTitles = array_map(function ($b) use ($brochureMap) { return $brochureMap[$b]['title'] ?? $b; }, $brochures);
 
 $id = bin2hex(random_bytes(8));
 $when = gmdate('Y-m-d H:i:s') . ' UTC';
@@ -155,7 +185,8 @@ $fh = @fopen($csv, 'a');
 if ($fh) {
     if (flock($fh, LOCK_EX)) {
         if ($new) fputcsv($fh, ['id', 'received', 'name', 'email', 'phone', 'project', 'type', 'visit time', 'message', 'page', 'source', 'consent']);
-        $saved = fputcsv($fh, array_map('csv_cell', [$id, $when, $name, $email, $phone, $projectLabel, $kind, $visitTime, $message, $page, $source, 'yes'])) !== false;
+        $type = $brochures ? 'brochure: ' . implode(', ', $brochureTitles) : $kind;
+        $saved = fputcsv($fh, array_map('csv_cell', [$id, $when, $name, $email, $phone, $projectLabel, $type, $visitTime, $message, $page, $source, 'yes'])) !== false;
         flock($fh, LOCK_UN);
     }
     fclose($fh);
@@ -164,12 +195,13 @@ if ($fh) {
 // ---- 2. Email it ----
 $mailed = false;
 if ($SEND_TO !== '' && $SEND_FROM !== '' && function_exists('mail')) {
-    $subject = 'Website enquiry: ' . $projectLabel . ' (' . $name . ')';
+    $subject = ($brochures ? 'Brochure download: ' . implode(', ', $brochureTitles) : 'Website enquiry: ' . $projectLabel) . ' (' . $name . ')';
     $lines = [
         'Name: ' . $name,
         'Email: ' . $email,
         'Mobile: ' . $phone,
         'Project: ' . $projectLabel,
+        $brochures ? 'Brochures requested: ' . implode(', ', $brochureTitles) : null,
         'Preferred visit time: ' . ($visitTime ?: '-'),
         'Message: ' . ($message ?: '-'),
         '',
@@ -184,6 +216,7 @@ if ($SEND_TO !== '' && $SEND_FROM !== '' && function_exists('mail')) {
         'MIME-Version: 1.0',
         'Content-Type: text/plain; charset=UTF-8',
     ];
+    $lines = array_values(array_filter($lines, function ($l) { return $l !== null; }));
     $mailed = @mail($SEND_TO, '=?UTF-8?B?' . base64_encode($subject) . '?=', implode("\r\n", $lines), implode("\r\n", $headers), '-f' . $SEND_FROM);
 }
 
@@ -192,6 +225,31 @@ if (!$saved && !$mailed) {
 }
 
 $result = ['ok' => true, 'id' => $id];
+
+// The enquiry is safely stored: now, and only now, hand out the brochure links.
+if ($brochures) {
+    $downloads = [];
+    foreach ($brochures as $b) {
+        $info = $brochureMap[$b];
+        $url = sft_download_url($b);
+        if ($url === null) continue;
+        $downloads[] = [
+            'slug' => $b,
+            'title' => (string) ($info['title'] ?? $b),
+            'project' => (string) ($info['project'] ?? ''),
+            'pages' => (int) ($info['pages'] ?? 0),
+            'bytes' => (int) filesize($info['path']),
+            'downloadName' => (string) ($info['name'] ?? ($b . '.pdf')),
+            'url' => $url,
+        ];
+    }
+    if ($downloads) {
+        $result['downloads'] = $downloads;
+        $result['downloadUrl'] = $downloads[0]['url'];
+        $result['projectName'] = $downloads[0]['project'];
+        sft_unlock(array_column($downloads, 'slug'));
+    }
+}
 if ($submissionId !== '') {
     $seen[$submissionId] = $result;
     if (count($seen) > 300) $seen = array_slice($seen, -300, null, true);

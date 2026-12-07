@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import type { EnquiryInput } from "./validation";
 import { enquiryOptions } from "./projects";
+import { BROCHURE_CATALOG } from "./brochureCatalog";
 
 export interface Lead extends EnquiryInput {
   id: string;
@@ -60,6 +61,7 @@ async function toEmail(lead: Lead): Promise<Result> {
     const lines = [
       `Type: ${kind}`,
       `Project: ${projectLabel}`,
+      lead.brochures?.length ? `Brochures: ${lead.brochures.map((b) => BROCHURE_CATALOG.find((c) => c.slug === b)?.title ?? b).join(", ")}` : "",
       `Name: ${lead.name}`,
       `Email: ${lead.email}`,
       `Mobile: ${lead.phone}`,

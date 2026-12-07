@@ -37,11 +37,11 @@ npm run build:hostinger                         # uses https://sftrealty.in
 SITE_URL=https://www.example.in npm run build:hostinger
 ```
 
-This writes `hostinger-upload/`. Upload everything inside it (including `.htaccess`) to `public_html`. In this version:
+This writes `hostinger-upload/`. Upload everything inside it (including `.htaccess` and the `sft-brochures/` folder) to `public_html`. In this version:
 
 - the contact form posts to `enquiry.php` (same validation and spam protection as `/api/enquiry`). Each enquiry is saved to `website-enquiries/enquiries.csv` **next to** `public_html`, outside the website, and emailed when the two settings at the top of `enquiry.php` (`$SEND_TO`, `$SEND_FROM`) are filled in;
 - images are resized once at build time (there is no image optimiser on plain hosting);
-- the gated-brochure download API is not included (nothing on the site links to it).
+- brochures are handed out by `brochure.php`, the PHP twin of `/api/brochure` (see *Brochure downloads* below). The build copies each PDF from `private/brochures/` into `sft-brochures/` under an unguessable name; that folder is refused to web visitors twice (its own `.htaccess` and a rule in the site `.htaccess`). The signing key is made on first use and kept in `website-enquiries/`, outside `public_html`.
 
 **Hosting.** This needs a Node.js host (Vercel, Render, or a VPS running `next start`), not static hosting, because the enquiry API and brochure gating run on the server. On serverless hosts the local leads file does not persist, so configure the webhook or SMTP destination.
 
@@ -53,8 +53,8 @@ This writes `hostinger-upload/`. Upload everything inside it (including `.htacce
 | Company copy, nav, contact details (from env) | `src/lib/site.ts` |
 | Design tokens (colour, type scale, spacing, radius, motion) | top of `src/app/globals.css` |
 | Motion system (Lenis, reveals, pinned sequences) | `src/components/Motion.tsx` |
-| Brochure slug → PDF mapping | `src/lib/brochures.ts` |
-| Gated PDFs (never public) | `private/brochures/`. Committed so the host bundles them with `/api/brochure` (see `outputFileTracingIncludes` in `next.config.ts`). **Keep the GitHub repository private**, or anyone can download them from GitHub |
+| Brochure list (names, pages, download file names) | `src/lib/brochure-catalog.json` (read by the site and the Hostinger build) |
+| Gated PDFs (never public) | `private/brochures/<slug>.pdf`: `the-square.pdf`, `the-urban-ranch.pdf`, `squarefoot-origin.pdf`. **Not committed** (`.gitignore`), because the GitHub repository is public. Put them in place on the machine that builds or runs the site. A brochure whose PDF is missing is simply not offered |
 | Web images | `public/images/<project>/` |
 | Original Drive downloads (not deployed) | `source-assets/drive/` (The Square), `source-assets/origin/` (Squarefoot Origin) |
 | Lead delivery (webhook / email / file) | `src/lib/leads.ts` |
@@ -89,17 +89,17 @@ This writes `hostinger-upload/`. Upload everything inside it (including `.htacce
 
 Pinned sequences run only for fine pointers at 1024px and wider (`html.pin`). Phones, tablets and iPads keep native scrolling, and each sequence falls back to a deliberate static layout (swipe rows, stacked cards, tap-to-switch exploration). Reduced-motion visitors get the static layouts with no reveals.
 
-## Brochure gating (back end only)
+## Brochure downloads
 
-The client asked for every brochure button to become **Enquire now**, which links to `/contact?project=<slug>` with the project pre-selected. The gated download API below still exists and is tested, but nothing on the site links to it any more.
+Three brochures are offered: **The Square**, **The Urban Ranch** and **Squarefoot Origin**. "Download brochure" on those project pages (hero and closing), in the footer and on the contact page leads to `/brochures`, with that project's brochure already ticked.
 
 ### How it works
 
-1. **Download brochure** opens the enquiry drawer: name, email, mobile and consent. The project is pre-selected, or a picker appears for general CTAs.
-2. The form is validated in the browser **and** on the server (`/api/enquiry`). Spam protection is a honeypot, a minimum fill time, a per-IP rate limit and a same-origin check. Duplicate submissions are idempotent.
-3. The lead is delivered to every configured destination. The visitor sees success **only if at least one destination confirms**; otherwise they get HTTP 502 and a real error.
-4. The server returns a signed, 15-minute download token for that one project and sets an httpOnly 12-hour session cookie, so the same visitor isn't asked again.
-5. `/api/brochure/[slug]` streams the PDF only with a valid token or cookie for **that** slug. PDFs live outside `/public`, so no public URL exists.
+1. On `/brochures` the visitor ticks one, two or all three brochures (each shows its name, page count and size) and gives name, mobile, email and consent.
+2. The form is validated in the browser **and** on the server (`/api/enquiry`, or `enquiry.php` on Hostinger). Spam protection is a honeypot, a minimum fill time, a per-IP rate limit and a same-origin check. Duplicate submissions are idempotent.
+3. The lead (with the brochures asked for) is delivered to every configured destination. Download links are returned **only if at least one destination confirms**; otherwise the visitor gets a real error and no links.
+4. The server returns one signed, 15-minute link per brochure and sets an httpOnly 12-hour cookie for those brochures only, so an expired link still works in the same browser.
+5. `/api/brochure/[slug]` (or `brochure.php?b=<slug>`) sends the PDF as an attachment with a clear file name (e.g. `The-Square-Brochure-Squarefoot-Realty.pdf`) only with a valid link or cookie for **that** brochure. Without one, a browser is taken back to the form. No page contains a PDF address.
 
 ## Lead destinations (set at least one in production)
 
@@ -115,13 +115,13 @@ All three were verified locally against a test webhook receiver and a local SMTP
 |---|---|---|
 | Brand (logo vector, colours, Gotham, "Everything and Beyond") | Branding PDF | Used |
 | Company copy | Website copy .docx | Used, condensed |
-| The Square: facts, RERA P02400005775, highlights, amenities, plans, distances | The Square brochure | Used. Brochure gated |
+| The Square: facts, RERA P02400005775, highlights, amenities, plans, distances | The Square brochure | Used. Brochure offered after the form (web copy of the 249 MB Drive file: 27 pages, 28 MB) |
 | The Square renders | **Google Drive folder: all 13 files** (12 renders at 4000px + master-plan PDF) | Used. Originals in `source-assets/drive/`, web exports in `public/images/the-square/` |
 | Squarefoot Origin: 27 villas, 2.8 acres, G+2, 10,500 sft clubhouse | Website copy (clubhouse area updated by the client from 8,500 to 10,500 sft) | Used |
 | Squarefoot Origin renders and plans | **Google Drive folder: all 15 files** (site aerial, entrance, clubhouse, 9 villa renders, East facing ground/first/second floor plans) | Used: hero, highlights, 5-view exploration, gallery, amenities, floor plans, closing, plus the cards on the home and projects pages and the menus. Originals in `source-assets/origin/`, web exports in `public/images/squarefoot-origin/`. The white margins on the entrance and clubhouse sheets were trimmed; nothing else was altered. Room names on the plan tabs are read directly off the plans |
 | The Urban Ranch: 163 villas, 19.5 acres, RCC Mivan G+2, 292/301/351 sq. yd plots, 3,807–4,927 sft, 11.5 ft ceilings, ~30,000 sft clubhouse, amenities, plans (Types 1–3, East & West), distances, TG RERA P02400009631 | Urban Ranch brochure PDF (from the earlier GitHub history) | Used |
 | The Urban Ranch renders | Google Drive folder "Lifaang Renders" (7 JPGs; PSDs not used) | Used. Identified as Urban Ranch because the aerial is the same render as brochure p.3. Web exports in `public/images/the-urban-ranch/`, originals in `source-assets/lifaang/` |
-| Trans Elite, Challa Elite | Brochures (Challa Elite PDF; Trans Elite spreads supplied as images) | Used. Brochures gated |
+| Trans Elite, Challa Elite | Brochures (Challa Elite PDF; Trans Elite spreads supplied as images) | Used for facts. Not offered for download |
 | Trans Arcade, Lokeshwari Residency | Copy | Listed as delivered; no detail pages |
 
 ## Needs client confirmation

@@ -13,6 +13,7 @@ import MapEmbed from "@/components/MapEmbed";
 import Closing from "@/components/Closing";
 import { getProject, pageProjects } from "@/lib/projects";
 import { site } from "@/lib/site";
+import { getBrochure } from "@/lib/brochures";
 
 export function generateStaticParams() {
   return pageProjects.map((p) => ({ slug: p.slug }));
@@ -71,6 +72,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   };
 
   const reraLabel = p.reraLabel ?? "TS RERA";
+  // Offered only when the PDF is on the server (read when the site is built).
+  const brochure = p.brochure ? getBrochure(p.brochure) : undefined;
+  const brochureHref = brochure ? `/brochures?project=${brochure.slug}` : "";
   const enquireCta = (cls: string) => (
     <EnquireButton className={cls} project={p.slug} source="project-cta">
       {isUpcoming ? "Register interest" : "Enquire now"}
@@ -100,6 +104,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 →
               </span>
             </EnquireButton>
+            {brochure && (
+              <Link className="tlink" href={brochureHref}>
+                <span className="tlink__t">Download brochure</span>
+                <span className="tlink__a" aria-hidden>
+                  ↓
+                </span>
+              </Link>
+            )}
           </>
         }
         meta={[p.type, p.locationShort, p.rera ? `${reraLabel} ${p.rera}` : p.statusLabel]}
@@ -161,6 +173,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                   <div>
                     <h3 className="t-h2">{h.title}</h3>
                     <p className="t-lead">{h.line}</p>
+                    {h.note && <p className="slides__note">{h.note}</p>}
                   </div>
                 </li>
               ))}
@@ -308,7 +321,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 </p>
               )}
             </div>
-            <div className="btn-row">{enquireCta("pill pill--red")}</div>
+            <div className="btn-row">
+              {enquireCta("pill pill--red")}
+              {brochure && (
+                <Link className="pill pill--ghost pill--down" href={brochureHref}>
+                  Download brochure <span className="arr" aria-hidden>↓</span>
+                </Link>
+              )}
+            </div>
           </div>
         </Closing>
       ) : (
@@ -324,7 +344,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                   {isUpcoming ? "Leave your details and our team will share plans, pricing and launch news first." : "Picture calling it home. Book a visit and our team will take it from there."}
                 </p>
               </div>
-              <div className="btn-row">{enquireCta("pill pill--red")}</div>
+              <div className="btn-row">
+                {enquireCta("pill pill--red")}
+                {brochure && (
+                  <Link className="pill pill--ghost pill--down" href={brochureHref}>
+                    Download brochure <span className="arr" aria-hidden>↓</span>
+                  </Link>
+                )}
+              </div>
             </div>
           </div>
         </section>

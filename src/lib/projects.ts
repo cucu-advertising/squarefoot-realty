@@ -29,6 +29,8 @@ export interface Img {
 export interface Highlight {
   title: string;
   line: string;
+  /** Small print under the line, e.g. "Provisional". */
+  note?: string;
   image?: Img;
 }
 
@@ -86,7 +88,7 @@ export interface Project {
   /** "TS RERA" (default) or "TG RERA", as printed on the project's own material. */
   reraLabel?: string;
   partner?: string;
-  /** Key into the private brochure map (src/lib/brochures.ts). Undefined = no brochure supplied. */
+  /** Downloadable brochure (a slug in src/lib/brochureCatalog.ts). Undefined = none offered. */
   brochure?: string;
   seo: { title: string; description: string };
 }
@@ -263,6 +265,7 @@ export const projects: Project[] = [
       {
         title: "A lift in every villa",
         line: "G+2 villas with 11.5 ft ceilings, on plots of 292 to 351 sq. yd.",
+        note: "Provisional",
         image: ur("villa-front", 3840, 2496, "Villa at The Urban Ranch with covered parking"),
       },
       {
@@ -343,6 +346,7 @@ export const projects: Project[] = [
     rera: "P02400009631",
     reraLabel: "TG RERA",
     partner: "Promoted with IRA Realty Tech Pvt. Ltd. & Iron Horse LLP",
+    brochure: "the-urban-ranch",
     seo: {
       title: "The Urban Ranch | 163 Villas at Kongara Kalan, near ORR Exit-13",
       description:
@@ -442,6 +446,7 @@ export const projects: Project[] = [
     mapQuery: "Manneguda, Telangana",
     rera: "P02400010710",
     reraLabel: "TG RERA",
+    brochure: "squarefoot-origin",
     seo: {
       title: "Squarefoot Origin | 27 Villas near ORR Exit-12, Hyderabad",
       description:
@@ -497,7 +502,6 @@ export const projects: Project[] = [
     ],
     locationNotes: ["Sy. No. 96, beside TCS Campus, Adibatla, R.R. Dist."],
     mapQuery: "TCS Adibatla, Telangana",
-    brochure: "trans-elite",
     seo: {
       title: "Trans Elite, Adibatla | Completed Apartments | Squarefoot Realty",
       description:
@@ -560,7 +564,6 @@ export const projects: Project[] = [
       "30 mins: Gachibowli, Financial District",
     ],
     mapQuery: "Tukkuguda, Telangana",
-    brochure: "challa-elite",
     seo: {
       title: "Challa Elite, Tukkuguda | Completed Apartments | Squarefoot Realty",
       description:
@@ -614,10 +617,9 @@ export const menuProjects = ["squarefoot-origin", "the-urban-ranch", "the-square
 export const menuHref = (p: Project) => (p.hasPage ? `/projects/${p.slug}` : "/projects#delivered");
 export const menuStatus = (p: Project) => (p.status === "completed" ? "Completed" : "Ongoing");
 
-/** Options for enquiry forms. Mirrors the dropdown in the approved copy. */
 /** Options for enquiry forms, in the order the "I am interested in" list shows them.
  *  Entries marked hidden are left out of that list but still accepted, so an enquiry from the
- *  Trans Elite page (and its brochure request) keeps its project. */
+ *  Trans Elite page keeps its project. */
 export const enquiryOptions: { value: string; label: string; hidden?: boolean }[] = [
   { value: "squarefoot-origin", label: "Squarefoot Origin villas" },
   { value: "the-urban-ranch", label: "The Urban Ranch" },

@@ -1,4 +1,5 @@
 import { enquiryOptionValues } from "./projects";
+import { brochureSlugs } from "./brochureCatalog";
 
 export type EnquiryKind = "brochure" | "contact" | "interest";
 
@@ -10,11 +11,13 @@ export interface EnquiryInput {
   project: string;
   message?: string;
   visitTime?: string;
+  /** Brochures asked for (kind "brochure" only), e.g. ["the-square", "squarefoot-origin"]. */
+  brochures?: string[];
   consent: boolean;
   source: string;
 }
 
-export type FieldErrors = Partial<Record<"name" | "email" | "phone" | "project" | "consent" | "message" | "visitTime", string>>;
+export type FieldErrors = Partial<Record<"name" | "email" | "phone" | "project" | "brochures" | "consent" | "message" | "visitTime", string>>;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -41,7 +44,7 @@ export function validateEnquiry(body: Record<string, unknown>):
   const name = clean(body.name, 80);
   const email = clean(body.email, 120).toLowerCase();
   const phoneRaw = clean(body.phone, 24);
-  const project = clean(body.project, 40);
+  let project = clean(body.project, 40);
   const message = typeof body.message === "string" ? body.message.trim().slice(0, 1500) : "";
   const visitTime = clean(body.visitTime, 80);
   const consent = body.consent === true;
@@ -51,12 +54,20 @@ export function validateEnquiry(body: Record<string, unknown>):
   if (!EMAIL_RE.test(email)) errors.email = "Please enter a valid email address.";
   const phone = normalisePhone(phoneRaw);
   if (!phone) errors.phone = "Please enter a valid mobile number.";
-  if (!enquiryOptionValues.has(project)) errors.project = "Please choose a project.";
+  let brochures: string[] | undefined;
+  if (kind === "brochure") {
+    const asked = Array.isArray(body.brochures) ? body.brochures : [];
+    brochures = [...new Set(asked.filter((b): b is string => typeof b === "string" && brochureSlugs.has(b)))];
+    if (!brochures.length && brochureSlugs.has(project)) brochures = [project];
+    if (!brochures.length) errors.brochures = "Please choose at least one brochure.";
+    else if (!brochures.includes(project)) project = brochures[0];
+  }
+  if (!enquiryOptionValues.has(project) && !errors.brochures) errors.project = "Please choose a project.";
   if (!consent) errors.consent = "Please confirm we may contact you.";
 
   if (Object.keys(errors).length) return { ok: false, errors };
   return {
     ok: true,
-    data: { kind, name, email, phone: phone!, project, message: message || undefined, visitTime: visitTime || undefined, consent, source },
+    data: { kind, name, email, phone: phone!, project, message: message || undefined, visitTime: visitTime || undefined, brochures, consent, source },
   };
 }

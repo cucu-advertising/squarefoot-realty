@@ -4,11 +4,16 @@
  *   npm run build:hostinger            → hostinger-upload/  (upload its contents to public_html)
  *   SITE_URL=https://example.in npm run build:hostinger
  *
- * The Node-only parts are left out: API routes (the contact form posts to enquiry.php instead),
- * image optimisation (images are resized here once) and the gated-brochure download.
+ * The Node-only parts are replaced: API routes (the forms post to enquiry.php instead, and
+ * brochures are served by brochure.php) and image optimisation (images are resized here once).
+ *
+ * Brochures: each PDF in private/brochures/ that is in src/lib/brochure-catalog.json is copied to
+ * hostinger-upload/sft-brochures/ under an unguessable name, with a map for the PHP scripts.
+ * That folder is locked by .htaccess; the PDFs are never committed to git.
  */
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const root = process.cwd();
@@ -81,8 +86,40 @@ for (const file of walk(imagesDir).filter((f) => /\.jpe?g$/i.test(f))) {
 
 cpSync(path.join(root, "hostinger/enquiry.php"), path.join(dest, "enquiry.php"));
 cpSync(path.join(root, "hostinger/.htaccess"), path.join(dest, ".htaccess"));
+cpSync(path.join(root, "hostinger/brochure.php"), path.join(dest, "brochure.php"));
+
+// Gated brochures (see the note at the top).
+const catalog = JSON.parse(readFileSync(path.join(root, "src/lib/brochure-catalog.json"), "utf8"));
+const brochureDir = path.join(dest, "sft-brochures");
+mkdirSync(brochureDir, { recursive: true });
+cpSync(path.join(root, "hostinger/sft-brochures/lib.php"), path.join(brochureDir, "lib.php"));
+cpSync(path.join(root, "hostinger/sft-brochures/.htaccess"), path.join(brochureDir, ".htaccess"));
+const phpStr = (v) => `'${String(v).replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`;
+const mapLines = [];
+const brochuresCopied = [];
+for (const b of catalog) {
+  const src = path.join(root, "private/brochures", `${b.slug}.pdf`);
+  if (!existsSync(src)) {
+    console.warn(`Brochure not found, not offered: private/brochures/${b.slug}.pdf`);
+    continue;
+  }
+  const data = readFileSync(src);
+  if (data.subarray(0, 5).toString() !== "%PDF-") throw new Error(`Not a PDF: ${src}`);
+  // Named by its content hash: unguessable, and unchanged between builds unless the PDF changes.
+  const file = `${createHash("sha256").update(data).digest("hex").slice(0, 32)}.pdf`;
+  writeFileSync(path.join(brochureDir, file), data);
+  mapLines.push(
+    `    ${phpStr(b.slug)} => ['file' => ${phpStr(file)}, 'name' => ${phpStr(b.downloadName)}, 'title' => ${phpStr(b.title)}, 'project' => ${phpStr(b.project)}, 'pages' => ${Number(b.pages)}],`,
+  );
+  brochuresCopied.push(`${b.title} (${(data.length / 1048576).toFixed(1)} MB)`);
+}
+writeFileSync(
+  path.join(brochureDir, "map.php"),
+  `<?php\n// Written by scripts/build-hostinger.mjs: the brochures uploaded with this build.\nif (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'map.php') { http_response_code(404); exit; }\nreturn [\n${mapLines.join("\n")}\n];\n`,
+);
 
 const mb = (n) => (n / 1048576).toFixed(1) + " MB";
 console.log(`\nHostinger build ready: ${path.relative(root, dest)}/  (site URL ${SITE_URL})`);
 console.log(`Images: ${count} resized, ${mb(before)} → ${mb(after)}; ${count * widths.length} screen-sized copies, ${mb(sized)}`);
-console.log("Upload everything inside hostinger-upload/ (including .htaccess) to public_html, then set the two lines at the top of enquiry.php.");
+console.log(`Brochures: ${brochuresCopied.length ? brochuresCopied.join(", ") : "none (add PDFs to private/brochures/)"}`);
+console.log("Upload everything inside hostinger-upload/ (including .htaccess and sft-brochures/) to public_html, then set the two lines at the top of enquiry.php.");
