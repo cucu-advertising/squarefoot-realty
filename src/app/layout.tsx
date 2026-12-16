@@ -7,6 +7,8 @@ import Motion from "@/components/Motion";
 import Cursor from "@/components/Cursor";
 import AutoAdvance from "@/components/AutoAdvance";
 import Preloader from "@/components/Preloader";
+import FloatContact from "@/components/FloatContact";
+import EnquiryPopup from "@/components/EnquiryPopup";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -66,6 +68,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         <main id="main">{children}</main>
         <Footer />
+        <FloatContact />
+        <EnquiryPopup />
         <Motion />
         <Cursor />
         <AutoAdvance />

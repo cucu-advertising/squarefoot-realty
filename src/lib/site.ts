@@ -16,7 +16,8 @@ export const site = {
     // Phone and email as supplied by the client.
     phone: env(process.env.NEXT_PUBLIC_CONTACT_PHONE) ?? "+91 7671025989",
     email: env(process.env.NEXT_PUBLIC_CONTACT_EMAIL) ?? "info@sftrealty.in",
-    whatsapp: env(process.env.NEXT_PUBLIC_CONTACT_WHATSAPP),
+    // WhatsApp: its own number when one is set, otherwise the phone number supplied by the client.
+    whatsapp: env(process.env.NEXT_PUBLIC_CONTACT_WHATSAPP) ?? env(process.env.NEXT_PUBLIC_CONTACT_PHONE) ?? "+91 7671025989",
         // Corporate office, as supplied by the client.
     office:
       env(process.env.NEXT_PUBLIC_OFFICE_ADDRESS) ??
@@ -37,4 +38,5 @@ export const site = {
 };
 
 export const telHref = (n: string) => `tel:${n.replace(/[^\d+]/g, "")}`;
-export const waHref = (n: string) => `https://wa.me/${n.replace(/\D/g, "")}`;
+export const waHref = (n: string, text?: string) =>
+  `https://wa.me/${n.replace(/\D/g, "")}${text ? `?text=${encodeURIComponent(text)}` : ""}`;

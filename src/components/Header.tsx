@@ -10,6 +10,22 @@ import { Roll } from "./ui";
 import { site } from "@/lib/site";
 import { menuHref, menuProjects, menuStatus } from "@/lib/projects";
 
+/** Small "RERA approved" mark for projects with a RERA registration; the number shows on hover and is read out. */
+function ReraTag({ label = "TS RERA", number, className }: { label?: string; number: string; className: string }) {
+  return (
+    <span className={`rera-tag ${className}`} title={`${label} No. ${number}`}>
+      <svg viewBox="0 0 12 12" aria-hidden>
+        <circle cx="6" cy="6" r="6" fill="currentColor" />
+        <path d="M3.4 6.2l1.7 1.7 3.5-3.6" fill="none" stroke="var(--rera-tick, #fff)" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      RERA approved
+      <span className="sr-only">
+        , {label} No. {number}
+      </span>
+    </span>
+  );
+}
+
 /**
  * Minimal bar (wordmark left, navigation right). Its colour follows whatever is directly
  * beneath it — the nearest [data-head] under the bar's centre ("dark", "light" or "red") — so it
@@ -138,7 +154,8 @@ export default function Header() {
                           </span>
                           <span>
                             <strong>{p.name}</strong>
-                                                        <small>{p.locationShort}</small>
+                            <small>{p.locationShort}</small>
+                            {p.rera && <ReraTag label={p.reraLabel} number={p.rera} className="nav__rera" />}
                           </span>
                           <em className={`nav__tag ${p.status === "completed" ? "" : "nav__tag--live"}`}>{menuStatus(p)}</em>
                         </Link>
@@ -181,9 +198,10 @@ export default function Header() {
               return (
                 <Link key={p.slug} href={menuHref(p)} onClick={() => setMenu(false)} className={!img && p.status !== "upcoming" ? "is-red" : ""}>
                   {img ? <Image src={img.src} alt="" fill sizes="45vw" /> : <Mark onRed={p.status !== "upcoming"} className="mobile-menu__mark" />}
-                                    <span>
+                  <span>
                     {p.name}
                     <small className={p.status === "completed" ? "" : "is-live"}>{menuStatus(p)}</small>
+                    {p.rera && <ReraTag label={p.reraLabel} number={p.rera} className="mobile-menu__rera" />}
                   </span>
                 </Link>
               );

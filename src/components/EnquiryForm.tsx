@@ -5,6 +5,7 @@ import Link from "next/link";
 import { enquiryOptions } from "@/lib/projects";
 import { validateEnquiry, type EnquiryKind, type FieldErrors } from "@/lib/validation";
 import { sizeLabel, type AvailableBrochure } from "@/lib/brochureCatalog";
+import { markEnquirySent } from "@/lib/enquiryPrompt";
 
 /** One unlocked brochure, as returned by the server after a successful brochure request. */
 export interface BrochureDownload {
@@ -128,6 +129,8 @@ export default function EnquiryForm({
       setStatus("idle");
       // A later request from this form is a new submission, not a repeat of this one.
       submissionId.current = newId();
+      // The visitor has been in touch: the enquiry pop-up no longer needs to ask.
+      markEnquirySent();
       onSuccess(data as EnquirySuccess);
     } catch {
       setServerError("We couldn't reach the server. Please check your connection and try again.");

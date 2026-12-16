@@ -159,6 +159,17 @@ check("Lead recorded once", leadCount() === before + 1, `${before} → ${leadCou
 // ---------- Browser flows ----------
 const browser = await chromium.launch();
 const consoleErrors = [];
+// The enquiry pop-up has its own checks below; in every other browser test it counts as already closed.
+const popupContext = browser.newContext.bind(browser);
+browser.newContext = async (opts) => {
+  const ctx = await popupContext(opts);
+  await ctx.addInitScript(() => {
+    try {
+      localStorage.setItem("sf-enquiry-popup", JSON.stringify({ closed: Date.now() }));
+    } catch {}
+  });
+  return ctx;
+};
 // Wait for the first-visit preloader and the hero entrance to finish.
 const ready = async (page) => {
   await page.waitForFunction(() => window.__sfReady === true, null, { timeout: 15000 });
@@ -203,6 +214,94 @@ const toY = (page, y) => page.evaluate((y) => (window.__lenis ? window.__lenis.s
   await page.setViewportSize({ width: 375, height: 760 });
   await sleep(400);
   check("Brochure page fits a phone screen", await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  await ctx.close();
+}
+
+// Enquiry pop-up on opening the site, floating WhatsApp / call buttons, footer credit
+for (const [tag, opts] of [["desktop", { viewport: { width: 1440, height: 900 } }], ["phone", { ...devices["iPhone 13"] }]]) {
+  const ctx = await popupContext({ ...opts, extraHTTPHeaders: { "x-forwarded-for": `10.7.7.${tag === "phone" ? 2 : 1}` } });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => consoleErrors.push(`${tag} pop-up: ${e.message}`));
+  const dialog = page.getByRole("dialog", { name: /Let's find your new home/ });
+  await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+  await page.waitForFunction(() => window.__sfReady === true, null, { timeout: 15000 });
+  check(`[${tag}] Pop-up waits until the page has come in`, (await dialog.count()) === 0);
+  await dialog.waitFor({ timeout: 6000 }).catch(() => {});
+  check(`[${tag}] Enquiry pop-up opens shortly after the site opens`, await dialog.isVisible());
+  check(`[${tag}] Pop-up holds the enquiry form and a × button`, (await dialog.getByLabel(/Full name/).count()) === 1 && (await dialog.getByLabel(/I am interested in/).count()) === 1 && (await dialog.getByRole("button", { name: "Close" }).isVisible()));
+  check(`[${tag}] Page behind the pop-up does not scroll`, await page.evaluate(() => document.documentElement.style.overflow === "hidden"));
+  // Measure once the slide-in has finished.
+  await page.waitForFunction(() => document.querySelector(".epop__card")?.getAnimations().every((an) => an.playState !== "running"), null, { timeout: 3000 }).catch(() => {});
+  const card = await page.locator(".epop__card").boundingBox();
+  const vp = page.viewportSize();
+  check(`[${tag}] Pop-up fits the screen`, card.x >= 0 && card.x + card.width <= vp.width + 0.5 && card.y >= -0.5 && card.y + card.height <= vp.height + 0.5, JSON.stringify(card));
+  const wa = page.locator(".fab__btn--wa");
+  const call = page.locator(".fab__btn--call");
+  check(`[${tag}] Floating WhatsApp and call buttons use the company number`, (await wa.getAttribute("href")).startsWith("https://wa.me/917671025989?text=") && (await call.getAttribute("href")) === "tel:+917671025989" && (await wa.getAttribute("target")) === "_blank");
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await sleep(600);
+  check(`[${tag}] × closes the pop-up and the page scrolls again`, (await dialog.count()) === 0 && (await page.evaluate(() => document.documentElement.style.overflow === "")));
+  const wb = await wa.boundingBox();
+  const cb = await call.boundingBox();
+  check(`[${tag}] Buttons float at the bottom right`, cb.x + cb.width <= vp.width - 12 && cb.x > vp.width - 90 && cb.y + cb.height <= vp.height - 12 && cb.y + cb.height > vp.height - 40 && wb.y + wb.height <= cb.y, JSON.stringify({ wb, cb }));
+  await page.reload({ waitUntil: "networkidle" });
+  await page.waitForFunction(() => window.__sfReady === true, null, { timeout: 15000 });
+  await sleep(4500);
+  check(`[${tag}] Once closed, the pop-up does not keep coming back`, (await dialog.count()) === 0);
+  await page.evaluate(() => (window.__lenis ? window.__lenis.scrollTo(document.documentElement.scrollHeight, { immediate: true, force: true }) : window.scrollTo(0, document.documentElement.scrollHeight)));
+  await sleep(900);
+  check(`[${tag}] Footer credit: Designed and developed by Cucu Advertising`, await page.locator("footer").getByText("Designed and developed by Cucu Advertising", { exact: true }).isVisible());
+  const totop = await page.locator(".footer__totop").boundingBox();
+  const fab = await page.locator(".fab").boundingBox();
+  const hit = !(totop.x + totop.width <= fab.x || fab.x + fab.width <= totop.x || totop.y + totop.height <= fab.y || fab.y + fab.height <= totop.y);
+  check(`[${tag}] Floating buttons leave 'Back to top' uncovered`, !hit, JSON.stringify({ totop, fab }));
+  await ctx.close();
+}
+{
+  const ctx = await popupContext({ viewport: { width: 1280, height: 860 }, extraHTTPHeaders: { "x-forwarded-for": "10.7.7.3" } });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => consoleErrors.push(`pop-up: ${e.message}`));
+  const dialog = page.getByRole("dialog");
+  await page.goto(`${BASE}/contact`, { waitUntil: "networkidle" });
+  await page.waitForFunction(() => window.__sfReady === true, null, { timeout: 15000 });
+  await sleep(4000);
+  check("No pop-up on the contact page (it already is the form)", (await dialog.count()) === 0);
+  await page.goto(`${BASE}/projects/the-urban-ranch`, { waitUntil: "networkidle" });
+  await dialog.waitFor({ timeout: 8000 });
+  check("On a project page the pop-up starts with that project chosen", (await dialog.getByLabel(/I am interested in/).inputValue()) === "the-urban-ranch");
+  check("WhatsApp message names the project", decodeURIComponent((await page.locator(".fab__btn--wa").getAttribute("href")).split("text=")[1]).includes("The Urban Ranch"));
+  for (let i = 0; i < 16; i++) await page.keyboard.press("Tab");
+  check("Tab keeps focus inside the pop-up", await page.evaluate(() => Boolean(document.activeElement?.closest(".epop__card"))));
+  await page.keyboard.press("Escape");
+  await sleep(600);
+  check("Esc closes the pop-up", (await dialog.count()) === 0);
+  // A failed send shows the error, never a thank-you; a real send is saved as a lead.
+  await page.evaluate(() => localStorage.removeItem("sf-enquiry-popup"));
+  await page.route("**/api/enquiry", (r) => r.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ ok: false, error: "Something went wrong. Please try again or call us directly." }) }));
+  await page.goto(`${BASE}/about`, { waitUntil: "networkidle" });
+  await dialog.waitFor({ timeout: 8000 });
+  await dialog.getByLabel(/Full name/).fill("Popup Tester");
+  await dialog.getByLabel(/Mobile number/).fill("9876507777");
+  await dialog.getByLabel(/^Email/).fill("popup.tester@example.com");
+  await dialog.getByLabel(/I am interested in/).selectOption("the-square");
+  await dialog.getByRole("checkbox", { name: /I agree/ }).check();
+  await sleep(2600);
+  await dialog.getByRole("button", { name: /Send enquiry/ }).click();
+  await sleep(1200);
+  check("If sending fails, the pop-up shows the error and no thank-you", (await dialog.getByText("Thank you.").count()) === 0 && (await dialog.getByText(/Something went wrong/).count()) === 1);
+  await page.unroute("**/api/enquiry");
+  const before = leadCount();
+  await dialog.getByRole("button", { name: /Send enquiry/ }).click();
+  await dialog.getByRole("heading", { name: "Thank you." }).waitFor({ timeout: 10000 });
+  const lead = JSON.parse(fs.readFileSync(LEADS, "utf8").trim().split("\n").pop());
+  check("Pop-up enquiry is saved as a lead", leadCount() === before + 1 && lead.source === "popup" && lead.project === "the-square" && lead.name === "Popup Tester", JSON.stringify(lead).slice(0, 160));
+  await dialog.getByRole("button", { name: /Continue to the website/ }).click();
+  await sleep(600);
+  check("Continue closes the thank-you", (await dialog.count()) === 0);
+  await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+  await page.waitForFunction(() => window.__sfReady === true, null, { timeout: 15000 });
+  await sleep(4500);
+  check("After sending an enquiry the pop-up is not shown again", (await dialog.count()) === 0);
   await ctx.close();
 }
 
@@ -379,6 +478,21 @@ const toY = (page, y) => page.evaluate((y) => (window.__lenis ? window.__lenis.s
     navOrder === "Squarefoot Origin:Ongoing|The Urban Ranch:Ongoing|The Square:Ongoing|Challa Elite:Completed|Trans Elite:Completed|Trans Arcade:Completed",
     navOrder,
   );
+  const rera = await page.$$eval("#nav-projects a", (as) => as.map((a) => `${a.querySelector("strong").textContent}:${a.querySelector(".nav__rera")?.getAttribute("title") ?? "-"}`).join("|"));
+  check(
+    "Menu marks the three ongoing projects 'RERA approved' with their numbers",
+    rera === "Squarefoot Origin:TG RERA No. P02400010710|The Urban Ranch:TG RERA No. P02400009631|The Square:TS RERA No. P02400005775|Challa Elite:-|Trans Elite:-|Trans Arcade:-",
+    rera,
+  );
+  {
+    await page.locator(".nav__chev").click();
+    await sleep(500);
+    const tag = page.locator("#nav-projects .nav__rera").first();
+    check("'RERA approved' is shown small in the open menu", (await tag.isVisible()) && (await tag.innerText()).split("\n")[0].trim().toUpperCase() === "RERA APPROVED" && (await tag.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))) < 11);
+    await page.locator(".nav__chev").click();
+    await page.mouse.move(700, 600);
+    await sleep(400);
+  }
   const railTop = await page.evaluate(() => document.querySelector(".prail").getBoundingClientRect().top + window.scrollY);
   await toY(page, railTop + 2);
   await sleep(1500);
@@ -459,6 +573,8 @@ for (const dev of ["iPhone 13", "Pixel 7", "iPad Mini", "iPad Pro 11 landscape"]
   const burger = page.getByRole("button", { name: /^Menu$/ });
   if (await burger.isVisible()) {
     await burger.click();
+    await sleep(900);
+    check(`${dev}: mobile menu marks the three ongoing projects RERA approved`, (await page.locator("#mobile-menu .mobile-menu__rera").count()) === 3 && (await page.locator("#mobile-menu .mobile-menu__rera").first().isVisible()));
     await page.locator("#mobile-menu").getByRole("link", { name: /About/ }).click();
     await page.waitForURL("**/about");
     check(`${dev}: mobile menu navigates`, page.url().endsWith("/about"));

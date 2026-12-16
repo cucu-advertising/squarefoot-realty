@@ -98,7 +98,10 @@ export default function Footer() {
             discretion. Please verify details with our team and the relevant RERA registration.
           </p>
           <div className="footer__legal-row">
-            <span>© {new Date().getFullYear()} Squarefoot Realty. All rights reserved.</span>
+            <span className="footer__copy">
+              <span>© {new Date().getFullYear()} Squarefoot Realty. All rights reserved.</span>
+              <span className="footer__credit">Designed and developed by Cucu Advertising</span>
+            </span>
             <span style={{ display: "flex", gap: 20, alignItems: "center", flexWrap: "wrap" }}>
               <Link href="/privacy">Privacy Policy</Link>
               <a href="#main" className="footer__totop">

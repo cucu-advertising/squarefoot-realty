@@ -899,3 +899,98 @@ html.pin .slides__item:nth-child(even) .slides__text { order: 2; }
 .founder__role { margin-top: 12px; padding-bottom: var(--sp-3); border-bottom: 1px solid var(--line); font-size: var(--f-label); font-weight: 500; letter-spacing: var(--track-label); text-transform: uppercase; color: var(--sun); }
 .founder__bio { display: grid; gap: var(--sp-2); margin: var(--sp-3) auto 0; max-width: 62ch; text-align: justify; text-align-last: left; -webkit-hyphens: auto; hyphens: auto; font-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.06rem); line-height: 1.7; color: rgba(247, 243, 237, 0.8); }
 @media (max-width: 899px) { .founders { grid-template-columns: 1fr; margin-top: var(--sp-5); } }
+/* ---- "RERA approved" in the project menus ---- */
+.rera-tag { display: flex; align-items: center; gap: 5px; margin-top: 4px; font-size: 0.6rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; line-height: 1.2; }
+.rera-tag svg { flex: none; width: 11px; height: 11px; }
+.rera-tag .sr-only { position: absolute !important; }
+.nav__rera { color: var(--ink-2); }
+.nav__rera svg { color: #2f8a4f; }
+.mobile-menu__projects a .mobile-menu__rera { color: rgba(247, 243, 237, 0.88); font-size: 0.56rem; }
+.mobile-menu__rera svg { color: #3fae6a; }
+.mobile-menu__projects a.is-red .mobile-menu__rera { color: var(--ink); }
+
+/* ---- Floating WhatsApp / call buttons ---- */
+.fab { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 80; display: grid; gap: 10px; animation: fab-in 0.7s var(--ease) 0.3s both; }
+.fab__btn { position: relative; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; color: var(--white); box-shadow: 0 12px 30px -12px rgba(14, 13, 12, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.16); transition: transform 0.25s var(--ease), box-shadow var(--t-ui); }
+.fab__btn svg { width: 26px; height: 26px; }
+.fab__btn--wa { background: #25d366; }
+.fab__btn--call { background: var(--red); }
+.fab__btn--call svg { width: 22px; height: 22px; }
+.fab__btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.fab__label { position: absolute; right: calc(100% + 12px); top: 50%; transform: translate(8px, -50%); padding: 9px 14px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity var(--t-ui), transform var(--t-ui) var(--ease); }
+.fab__btn:focus-visible .fab__label { opacity: 1; transform: translate(0, -50%); }
+@media (hover: hover) {
+  .fab__btn:hover { transform: translateY(-2px) scale(1.04); }
+  .fab__btn:hover .fab__label { opacity: 1; transform: translate(0, -50%); }
+}
+@media (max-width: 599px) {
+  .fab { gap: 8px; }
+  .fab__btn { width: 50px; height: 50px; }
+  .fab__btn svg { width: 24px; height: 24px; }
+  .fab__btn--call svg { width: 20px; height: 20px; }
+}
+@keyframes fab-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+/* ---- Enquiry pop-up ---- */
+.epop { position: fixed; inset: 0; z-index: 150; display: grid; place-items: center; padding: 16px; background: rgba(14, 13, 12, 0.56); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); overscroll-behavior: contain; animation: epop-fade 0.45s var(--ease) both; }
+.epop.is-closing { animation: epop-fade 0.3s var(--ease) reverse both; }
+.epop__card { position: relative; width: min(880px, 100%); max-height: calc(100svh - 32px); display: flex; border-radius: var(--radius); overflow: hidden; background: var(--paper); color: var(--ink); box-shadow: 0 50px 120px -40px rgba(0, 0, 0, 0.65); outline: none; animation: epop-in 0.7s var(--ease) both; }
+.epop.is-closing .epop__card { animation: epop-out 0.3s var(--ease) both; }
+.epop__inner { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); overflow-y: auto; overscroll-behavior: contain; }
+.epop__media { position: relative; min-height: 100%; background: var(--ink-2); overflow: hidden; }
+.epop__media img { object-fit: cover; }
+.epop__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(14, 13, 12, 0.78) 0%, rgba(14, 13, 12, 0) 55%); }
+.epop__brand { position: absolute; z-index: 1; left: clamp(20px, 2.6vw, 32px); right: clamp(20px, 2.6vw, 32px); bottom: clamp(20px, 2.6vw, 32px); display: grid; gap: 14px; color: var(--paper); }
+.epop__brand svg { width: 40px; }
+.epop__brand p { font-size: clamp(1.5rem, 1.1rem + 1vw, 2rem); font-weight: 300; letter-spacing: -0.04em; line-height: 1.05; }
+.epop__body { padding: clamp(24px, 3.4vw, 44px); display: grid; gap: 12px; align-content: start; }
+.epop__title { margin: 2px 0 0; padding-right: 36px; font-size: clamp(1.7rem, 1.2rem + 1.5vw, 2.35rem); }
+.epop__lead { margin-bottom: 8px; }
+.epop .form { gap: 16px; }
+.epop .form__row { grid-template-columns: 1fr; gap: 16px; }
+.epop .field input, .epop .field select { min-height: 46px; padding: 10px 0; font-size: 1rem; }
+.epop .field > label.check { font-size: 0.8rem; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.epop .success { padding-top: 8px; }
+.epop__x { position: absolute; z-index: 3; top: 12px; right: 12px; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line), 0 6px 18px -10px rgba(14, 13, 12, 0.5); transition: background var(--t-ui), color var(--t-ui); }
+.epop__x svg { width: 13px; height: 13px; }
+@media (hover: hover) { .epop__x:hover { background: var(--ink); color: var(--paper); } }
+.epop__skip { justify-self: center; min-height: 44px; padding: 0 12px; font-size: 0.8rem; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; transition: color var(--t-ui); }
+@media (hover: hover) { .epop__skip:hover { color: var(--ink); } }
+@media (max-width: 899px) {
+  .epop__card { width: min(560px, 100%); }
+  .epop__inner { grid-template-columns: 1fr; }
+  .epop__media { display: none; }
+}
+/* Phones: a sheet from the bottom of the screen. */
+@media (max-width: 599px) {
+  .epop { place-items: end stretch; padding: 0; }
+  /* The × sits in its own strip at the top of the sheet, so the form never scrolls under it. */
+  .epop__card { width: 100%; max-height: 94svh; flex-direction: column; padding-top: 60px; border-radius: 20px 20px 0 0; animation-name: epop-up; }
+  .epop.is-closing .epop__card { animation: epop-down 0.3s var(--ease) both; }
+  .epop__x { top: 10px; right: 12px; }
+  .epop__card .label { position: absolute; top: 24px; left: 20px; }
+  .epop__body { padding: 0 20px calc(12px + env(safe-area-inset-bottom)); gap: 8px; }
+  .epop__title { padding-right: 0; font-size: 1.75rem; }
+  .epop__lead { margin-bottom: 4px; }
+  .epop .form { gap: 12px; }
+  .epop .form__row { gap: 12px; }
+  .epop .field input, .epop .field select { min-height: 42px; padding: 8px 0; }
+}
+@keyframes epop-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes epop-in { from { opacity: 0; transform: translateY(24px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes epop-out { to { opacity: 0; transform: translateY(16px) scale(0.98); } }
+@keyframes epop-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes epop-down { to { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .fab, .epop, .epop__card, .epop.is-closing, .epop.is-closing .epop__card { animation: none !important; }
+}
+
+/* ---- Footer credit ---- */
+.footer__copy { display: grid; gap: 2px; align-self: center; }
+.footer__credit { color: var(--muted); }
+/* Phones: room under the footer card so the floating buttons never sit on it. */
+@media (max-width: 599px) { .footer { padding-bottom: calc(var(--gutter) + 76px); } }
+
+/* Hero bottom line: its text stays clear of the floating buttons (the rule itself runs full width). */
+.hero__meta { padding-right: max(0px, calc(84px - var(--gutter))); }
+@media (max-width: 599px) { .hero__meta { padding-right: max(0px, calc(78px - var(--gutter))); } }
