@@ -237,7 +237,7 @@ for (const [tag, opts] of [["desktop", { viewport: { width: 1440, height: 900 } 
   check(`[${tag}] Pop-up fits the screen`, card.x >= 0 && card.x + card.width <= vp.width + 0.5 && card.y >= -0.5 && card.y + card.height <= vp.height + 0.5, JSON.stringify(card));
   const wa = page.locator(".fab__btn--wa");
   const call = page.locator(".fab__btn--call");
-  check(`[${tag}] Floating WhatsApp and call buttons use the company number`, (await wa.getAttribute("href")).startsWith("https://wa.me/917671025989?text=") && (await call.getAttribute("href")) === "tel:+917671025989" && (await wa.getAttribute("target")) === "_blank");
+  check(`[${tag}] Floating WhatsApp and call buttons use the company number`, (await wa.getAttribute("href")).startsWith("https://wa.me/918978889519?text=") && (await call.getAttribute("href")) === "tel:+918978889519" && (await wa.getAttribute("target")) === "_blank");
   await dialog.getByRole("button", { name: "Close" }).click();
   await sleep(600);
   check(`[${tag}] × closes the pop-up and the page scrolls again`, (await dialog.count()) === 0 && (await page.evaluate(() => document.documentElement.style.overflow === "")));
@@ -511,7 +511,7 @@ for (const [tag, opts] of [["desktop", { viewport: { width: 1440, height: 900 } 
   check("Footer map shows all six projects, each linking to its Google Maps pin", mapPins.length === 6 && mapPins.every((t) => /maps\.app\.goo\.gl\//.test(t)), mapPins.map((t) => t.split(">")[0]).join(", "));
   check("Footer lists Trans Arcade", (await footer.getByRole("link", { name: "Trans Arcade", exact: true }).count()) === 1);
   check("Footer has no RERA number", !/RERA No/.test(await footer.innerText()));
-  check("Footer contact lists the phone and email", (await footer.locator('a[href="tel:+917671025989"]').innerText()) === "+91 7671025989" && (await footer.locator('a[href="mailto:info@sftrealty.in"]').innerText()) === "info@sftrealty.in");
+  check("Footer contact lists the phone and email", (await footer.locator('a[href="tel:+918978889519"]').innerText()) === "+91 8978889519" && (await footer.locator('a[href="mailto:info@sftrealty.in"]').innerText()) === "info@sftrealty.in");
   check("Only one 'Enquire now' at the end of the page (none in the footer)", (await footer.getByRole("link", { name: /Enquire now/ }).count()) === 0);
   check("Back to top is a bold button", (await footer.locator(".footer__totop").evaluate((el) => +getComputedStyle(el).fontWeight)) >= 600);
 

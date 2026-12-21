@@ -14,10 +14,10 @@ export const site = {
     "Squarefoot Realty, formerly Sai Teja Developers, builds villas, apartments and layouts in Hyderabad. Three decades of experience. Explore our projects.",
   contact: {
     // Phone and email as supplied by the client.
-    phone: env(process.env.NEXT_PUBLIC_CONTACT_PHONE) ?? "+91 7671025989",
+    phone: env(process.env.NEXT_PUBLIC_CONTACT_PHONE) ?? "+91 8978889519",
     email: env(process.env.NEXT_PUBLIC_CONTACT_EMAIL) ?? "info@sftrealty.in",
     // WhatsApp: its own number when one is set, otherwise the phone number supplied by the client.
-    whatsapp: env(process.env.NEXT_PUBLIC_CONTACT_WHATSAPP) ?? env(process.env.NEXT_PUBLIC_CONTACT_PHONE) ?? "+91 7671025989",
+    whatsapp: env(process.env.NEXT_PUBLIC_CONTACT_WHATSAPP) ?? env(process.env.NEXT_PUBLIC_CONTACT_PHONE) ?? "+91 8978889519",
         // Corporate office, as supplied by the client.
     office:
       env(process.env.NEXT_PUBLIC_OFFICE_ADDRESS) ??
