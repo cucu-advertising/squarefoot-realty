@@ -8,9 +8,10 @@ import { Mark } from "@/components/Logo";
 import { TLink } from "@/components/ui";
 
 export const metadata: Metadata = {
-  title: "About Squarefoot Realty | Three Decades of Building",
+  title: "Villa Projects | Trusted Real Estate Developers in Hyderabad - About Us",
   description:
-    "Meet the partners behind Squarefoot Realty: engineering precision, business acumen and three decades of craft in Hyderabad.",
+    "Discover Villa Projects by trusted Real Estate Developers in Hyderabad. Learn about Squarefoot Realty's experience in creating quality residential spaces.",
+  keywords: "real estate developers in hyderabad, residential projects in hyderabad, residential villas, villa ventures in hyderabad, luxury homes in hyderabad",
   alternates: { canonical: "/about" },
 };
 

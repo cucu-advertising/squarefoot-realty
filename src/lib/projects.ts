@@ -90,7 +90,9 @@ export interface Project {
   partner?: string;
   /** Downloadable brochure (a slug in src/lib/brochureCatalog.ts). Undefined = none offered. */
   brochure?: string;
-  seo: { title: string; description: string };
+  /** Project value for enquiry forms when it differs from the slug (Trans Arcade enquiries go under Commercial). */
+  enquiryProject?: string;
+  seo: { title: string; description: string; keywords?: string };
 }
 
 const og = (name: string, width: number, height: number, alt: string, caption?: string): Img => ({
@@ -237,9 +239,10 @@ export const projects: Project[] = [
     partner: "Promoted with IRA Realty Tech Pvt. Ltd.",
     brochure: "the-square",
     seo: {
-      title: "The Square | 131 Luxury Villas near ORR Exit-13, Hyderabad",
+      title: "The Square | Premium Villa Projects in Hyderabad",
       description:
-        "131 east and west facing 3,700 sft duplex villas on 13.5 acres with a 25,000 sft+ clubhouse, near ORR Exit-13. TS RERA P02400005775.",
+        "Discover The Square, featuring Premium Villa Projects in Hyderabad. Explore thoughtfully planned villa homes and an exceptional residential lifestyle.",
+      keywords: "premium villa projects in hyderabad, luxury villa projects in hyderabad, villas in hyderabad, duplex villas in hyderabad, villa homes, residential villas",
     },
   },
   {
@@ -348,9 +351,10 @@ export const projects: Project[] = [
     partner: "Promoted with IRA Realty Tech Pvt. Ltd. & Iron Horse LLP",
     brochure: "the-urban-ranch",
     seo: {
-      title: "The Urban Ranch | 163 Villas at Kongara Kalan, near ORR Exit-13",
+      title: "Luxury Villas in Hyderabad | Ultra-Luxury Residences - Urban Ranch",
       description:
-        "163 G+2 villas on 19.5 acres at Kongara Kalan with a 30,000 sft clubhouse, near ORR Exit-13, Hyderabad. TG RERA P02400009631.",
+        "Explore Luxury Villas in Hyderabad at Urban Ranch. Discover Ultra-Luxury Residences designed for spacious, comfortable and elevated living.",
+      keywords: "luxury villas in hyderabad, villa projects in hyderabad, villa communities in hyderabad, residential villas, luxury villa projects, villa homes",
     },
   },
   {
@@ -448,9 +452,10 @@ export const projects: Project[] = [
     reraLabel: "TG RERA",
     brochure: "squarefoot-origin",
     seo: {
-      title: "Squarefoot Origin | 27 Villas near ORR Exit-12, Hyderabad",
+      title: "Signature Villas in Manneguda, Hyderabad | Squarefoot Origin",
       description:
-        "A boutique community of 27 East and West facing G+2 villas on 2.8 acres with a 10,500 sft clubhouse, 5 minutes from ORR Exit-12. TG RERA P02400010710.",
+        "Discover Signature Villas in Manneguda, Hyderabad at Squarefoot Origin. Explore thoughtfully designed villa homes in a well-planned community.",
+      keywords: "manneguda villas, villa projects in hyderabad, residential villas, villa homes, luxury homes in hyderabad, villa house",
     },
   },
   {
@@ -503,9 +508,10 @@ export const projects: Project[] = [
     locationNotes: ["Sy. No. 96, beside TCS Campus, Adibatla, R.R. Dist."],
     mapQuery: "TCS Adibatla, Telangana",
     seo: {
-      title: "Trans Elite, Adibatla | Completed Apartments | Squarefoot Realty",
+      title: "Residential Projects in Adibatla, Hyderabad | Gated Community Villas - Trans Elite",
       description:
-        "Trans Elite: 2 & 3 BHK super deluxe apartments beside the TCS campus, Adibatla. Completed with occupancy certificate.",
+        "Discover Residential Projects in Adibatla, Hyderabad at Trans Elite. Explore Gated Community Villas with thoughtfully planned residential spaces.",
+      keywords: "villas in adibatla, villas in adibatla hyderabad, residential projects in hyderabad, villa projects in adibatla hyderabad, residential villas, rera approved projects",
     },
   },
   {
@@ -565,15 +571,16 @@ export const projects: Project[] = [
     ],
     mapQuery: "Tukkuguda, Telangana",
     seo: {
-      title: "Challa Elite, Tukkuguda | Completed Apartments | Squarefoot Realty",
+      title: "Elite villa projects in Hyderabad | Signature villa projects - Challa Elite",
       description:
-        "Challa Elite: 2 & 3 BHK super deluxe apartments at Tukkuguda, inside the ORR. Completed with occupancy certificate.",
+        "Explore Elite villa projects in Hyderabad with Challa Elite. Discover Signature villa projects designed for comfortable and premium residential living.",
+      keywords: "luxury villas in hyderabad, villa projects in hyderabad, residential villas, luxury homes in hyderabad, villa house, villa ventures in hyderabad",
     },
   },
   {
     slug: "trans-arcade",
     name: "Trans Arcade",
-    hasPage: false,
+    hasPage: true,
     status: "completed",
     statusLabel: "Completed · OC received",
     type: "Commercial",
@@ -587,7 +594,18 @@ export const projects: Project[] = [
       height: 720,
       alt: "Commercial building at Adibatla",
     },
-    seo: { title: "", description: "" },
+    stats: [
+      { value: "60,000", unit: "sft", label: "Commercial space leased" },
+      { value: "OC", label: "Occupancy certificate received" },
+    ],
+    mapQuery: "Adibatla, Telangana",
+    enquiryProject: "commercial",
+    seo: {
+      title: "Spacious villas in Adibatla Hyderabad | Modern villa homes - Trans Arcade",
+      description:
+        "Explore Spacious villas in Adibatla Hyderabad at Trans Arcade. Discover Modern villa homes designed for comfortable and contemporary living.",
+      keywords: "commercial properties in adibatla, commercial spaces in hyderabad, properties in adibatla, real estate in adibatla, commercial projects in hyderabad",
+    },
   },
   {
     slug: "lokeshwari-residency",

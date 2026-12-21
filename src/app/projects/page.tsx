@@ -7,8 +7,10 @@ import { EnquireButton } from "@/components/Enquiry";
 import { TLink } from "@/components/ui";
 
 export const metadata: Metadata = {
-  title: "Projects in Hyderabad | Squarefoot Realty",
-  description: "Explore The Square, The Urban Ranch and Squarefoot Origin near the Outer Ring Road, plus our completed projects.",
+  title: "Premium Villas | Residential Projects in Hyderabad | Squarefoot Realty",
+  description:
+    "Explore Premium Villas and Residential Projects in Hyderabad by Squarefoot Realty. Discover thoughtfully planned homes in promising locations.",
+  keywords: "residential projects in hyderabad, villa projects in hyderabad, upcoming villa projects in hyderabad, luxury villa projects, apartments in hyderabad, villa communities in hyderabad",
   alternates: { canonical: "/projects" },
 };
 

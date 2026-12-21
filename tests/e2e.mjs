@@ -38,7 +38,7 @@ const post = (body, headers = {}) =>
 
 // ---------- Routes ----------
 for (const p of ["/", "/about", "/projects", "/contact", "/brochures", "/privacy", "/sitemap.xml", "/robots.txt",
-  "/projects/squarefoot-origin", "/projects/the-square", "/projects/the-urban-ranch", "/projects/trans-elite", "/projects/challa-elite"]) {
+  "/projects/squarefoot-origin", "/projects/the-square", "/projects/the-urban-ranch", "/projects/trans-elite", "/projects/challa-elite", "/projects/trans-arcade"]) {
   const r = await fetch(BASE + p);
   check(`GET ${p}`, r.status === 200, String(r.status));
 }
@@ -54,6 +54,46 @@ check("Unknown project 404", (await fetch(`${BASE}/projects/nope`)).status === 4
   const contact = await (await fetch(`${BASE}/contact`)).text();
   check("Contact: 'Corporate office' with its map pinned on the office", contact.includes("Corporate office") && contact.includes("q=17.2142192%2C78.5461665") && contact.includes("destination=17.2142192%2C78.5461665"));
   check("Contact: no sharer's start point from the office link", !contact.includes("17.5312855") && !contact.includes("maps/dir/17."));
+}
+
+// ---------- SEO: client's meta titles, descriptions and keywords; Search Console; Google Tag Manager ----------
+{
+  const SEO = [
+  ["/", "Best Luxury Villa Projects in Hyderabad | Squarefoot Realty", "Explore the Best Luxury Villa Projects in Hyderabad with Squarefoot Realty. Discover thoughtfully planned homes and premium residential communities.", "villa projects in hyderabad, villas in hyderabad, luxury villas in hyderabad, residential apartments, apartments in hyderabad, luxury homes in hyderabad, villa homes"],
+  ["/about", "Villa Projects | Trusted Real Estate Developers in Hyderabad - About Us", "Discover Villa Projects by trusted Real Estate Developers in Hyderabad. Learn about Squarefoot Realty's experience in creating quality residential spaces.", "real estate developers in hyderabad, residential projects in hyderabad, residential villas, villa ventures in hyderabad, luxury homes in hyderabad"],
+  ["/projects", "Premium Villas | Residential Projects in Hyderabad | Squarefoot Realty", "Explore Premium Villas and Residential Projects in Hyderabad by Squarefoot Realty. Discover thoughtfully planned homes in promising locations.", "residential projects in hyderabad, villa projects in hyderabad, upcoming villa projects in hyderabad, luxury villa projects, apartments in hyderabad, villa communities in hyderabad"],
+  ["/projects/squarefoot-origin", "Signature Villas in Manneguda, Hyderabad | Squarefoot Origin", "Discover Signature Villas in Manneguda, Hyderabad at Squarefoot Origin. Explore thoughtfully designed villa homes in a well-planned community.", "manneguda villas, villa projects in hyderabad, residential villas, villa homes, luxury homes in hyderabad, villa house"],
+  ["/projects/the-urban-ranch", "Luxury Villas in Hyderabad | Ultra-Luxury Residences - Urban Ranch", "Explore Luxury Villas in Hyderabad at Urban Ranch. Discover Ultra-Luxury Residences designed for spacious, comfortable and elevated living.", "luxury villas in hyderabad, villa projects in hyderabad, villa communities in hyderabad, residential villas, luxury villa projects, villa homes"],
+  ["/projects/the-square", "The Square | Premium Villa Projects in Hyderabad", "Discover The Square, featuring Premium Villa Projects in Hyderabad. Explore thoughtfully planned villa homes and an exceptional residential lifestyle.", "premium villa projects in hyderabad, luxury villa projects in hyderabad, villas in hyderabad, duplex villas in hyderabad, villa homes, residential villas"],
+  ["/projects/challa-elite", "Elite villa projects in Hyderabad | Signature villa projects - Challa Elite", "Explore Elite villa projects in Hyderabad with Challa Elite. Discover Signature villa projects designed for comfortable and premium residential living.", "luxury villas in hyderabad, villa projects in hyderabad, residential villas, luxury homes in hyderabad, villa house, villa ventures in hyderabad"],
+  ["/projects/trans-elite", "Residential Projects in Adibatla, Hyderabad | Gated Community Villas - Trans Elite", "Discover Residential Projects in Adibatla, Hyderabad at Trans Elite. Explore Gated Community Villas with thoughtfully planned residential spaces.", "villas in adibatla, villas in adibatla hyderabad, residential projects in hyderabad, villa projects in adibatla hyderabad, residential villas, rera approved projects"],
+  ["/projects/trans-arcade", "Spacious villas in Adibatla Hyderabad | Modern villa homes - Trans Arcade", "Explore Spacious villas in Adibatla Hyderabad at Trans Arcade. Discover Modern villa homes designed for comfortable and contemporary living.", "commercial properties in adibatla, commercial spaces in hyderabad, properties in adibatla, real estate in adibatla, commercial projects in hyderabad"],
+  ["/contact", "Hyderabad Real Estate | Premium duplex villas in Hyderabad - Contact", "Connect with Squarefoot Realty for Hyderabad Real Estate enquiries. Explore Premium duplex villas in Hyderabad and find your ideal residential property.", "squarefoot realty contact, real estate in hyderabad, villas in hyderabad, residential apartments, luxury villa projects, property developers in hyderabad"]
+  ];
+  const decode = (t) => t.replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+  const metaContent = (html, name) => [...html.matchAll(new RegExp(`<meta name="${name}" content="([^"]*)"`, "g"))].map((m) => decode(m[1]));
+  for (const [p, title, description, keywords] of SEO) {
+    const html = await (await fetch(BASE + p)).text();
+    const t = decode(html.match(/<title>([^<]*)<\/title>/)?.[1] ?? "");
+    const d = metaContent(html, "description")[0] ?? "";
+    const k = metaContent(html, "keywords")[0] ?? "";
+    check(`SEO ${p}: title, description and keywords as supplied`, t === title && d === description && k === keywords, JSON.stringify({ t, d, k }));
+  }
+  for (const p of ["/", "/about", "/projects", "/contact", "/brochures", "/privacy", "/projects/the-square", "/projects/trans-arcade"]) {
+    const html = await (await fetch(BASE + p)).text();
+    const head = html.slice(0, html.indexOf("</head>"));
+    const ver = metaContent(head, "google-site-verification");
+    check(`${p}: Search Console tag in <head>`, ver.length === 2 && ver.includes("a_Vlx3ufbx8YTbU3SW-2teDdcvR3ib7QYrN2oyOUFiY") && ver.includes("a_VIx3ufbx8YTbU3SW-2teDdcvR3ib7QYrN2oyOUFiY"), ver.join(" | "));
+    check(`${p}: Google Tag Manager in <head>`, head.includes('src="https://www.googletagmanager.com/gtm.js?id=GTM-P6K76FKW"') && head.includes("window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());") && html.split('<script async="" src="https://www.googletagmanager.com/gtm.js?id=GTM-P6K76FKW">').length === 2);
+  }
+  const arcade = await (await fetch(`${BASE}/projects/trans-arcade`)).text();
+  check("Trans Arcade page: name, commercial, Adibatla, 60,000 sft, OC, its photo", ["Trans Arcade", "Commercial", "Adibatla · ORR Exit-12", "60,000", "Occupancy certificate received", "/images/trans-arcade/exterior.jpg"].every((x) => arcade.includes(x)));
+  check("Trans Arcade page: 'Enquire now' opens the form with Commercial chosen", arcade.includes('href="/contact?project=commercial"'));
+  check("Trans Arcade page: map on its own site pin", arcade.includes("17.234653"));
+  const home = await (await fetch(`${BASE}/`)).text();
+  check("Menu and footer link Trans Arcade to /projects/trans-arcade, nothing to /projects#delivered", home.includes('href="/projects/trans-arcade"') && !home.includes('href="/projects#delivered"'));
+  const map = await (await fetch(`${BASE}/sitemap.xml`)).text();
+  check("Sitemap lists /projects/trans-arcade", map.includes("/projects/trans-arcade</loc>"));
 }
 
 // ---------- Brochure files are not public ----------
@@ -269,6 +309,12 @@ for (const [tag, opts] of [["desktop", { viewport: { width: 1440, height: 900 } 
   await page.goto(`${BASE}/projects/the-urban-ranch`, { waitUntil: "networkidle" });
   await dialog.waitFor({ timeout: 8000 });
   check("On a project page the pop-up starts with that project chosen", (await dialog.getByLabel(/I am interested in/).inputValue()) === "the-urban-ranch");
+  await page.evaluate(() => localStorage.removeItem("sf-enquiry-popup"));
+  await page.goto(`${BASE}/projects/trans-arcade`, { waitUntil: "networkidle" });
+  await dialog.waitFor({ timeout: 8000 });
+  check("On Trans Arcade the pop-up starts with Commercial chosen", (await dialog.getByLabel(/I am interested in/).inputValue()) === "commercial");
+  await page.goto(`${BASE}/projects/the-urban-ranch`, { waitUntil: "networkidle" });
+  await dialog.waitFor({ timeout: 8000 });
   check("WhatsApp message names the project", decodeURIComponent((await page.locator(".fab__btn--wa").getAttribute("href")).split("text=")[1]).includes("The Urban Ranch"));
   for (let i = 0; i < 16; i++) await page.keyboard.press("Tab");
   check("Tab keeps focus inside the pop-up", await page.evaluate(() => Boolean(document.activeElement?.closest(".epop__card"))));

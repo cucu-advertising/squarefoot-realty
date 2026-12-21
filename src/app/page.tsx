@@ -12,9 +12,10 @@ import Closing from "@/components/Closing";
 import type { Img } from "@/lib/projects";
 
 export const metadata: Metadata = {
-  title: "Squarefoot Realty | Everything and Beyond",
+  title: "Best Luxury Villa Projects in Hyderabad | Squarefoot Realty",
   description:
-    "Squarefoot Realty, formerly Sai Teja Developers, builds villas, apartments and layouts in Hyderabad. Three decades of experience. Explore our projects.",
+    "Explore the Best Luxury Villa Projects in Hyderabad with Squarefoot Realty. Discover thoughtfully planned homes and premium residential communities.",
+  keywords: "villa projects in hyderabad, villas in hyderabad, luxury villas in hyderabad, residential apartments, apartments in hyderabad, luxury homes in hyderabad, villa homes",
   alternates: { canonical: "/" },
 };
 

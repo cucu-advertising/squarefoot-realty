@@ -25,7 +25,15 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
   icons: { icon: "/icon.svg" },
   formatDetection: { telephone: false },
+  // Google Search Console. The code was supplied as a screenshot in which one character could be
+  // a lower-case "l" or a capital "I", so both spellings are listed; Google needs only one to match.
+  verification: { google: ["a_Vlx3ufbx8YTbU3SW-2teDdcvR3ib7QYrN2oyOUFiY", "a_VIx3ufbx8YTbU3SW-2teDdcvR3ib7QYrN2oyOUFiY"] },
 };
+
+// Google Tag Manager, in the <head> of every page: the client's code for container GTM-P6K76FKW,
+// plus the gtm.start line from Google's standard snippet so that "All Pages" triggers fire.
+const GTM_ID = "GTM-P6K76FKW";
+const gtmBoot = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});`;
 
 export const viewport: Viewport = {
   themeColor: "#1a1a18",
@@ -57,6 +65,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-IN" suppressHydrationWarning>
       <head>
+        <script async src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`} />
+        <script dangerouslySetInnerHTML={{ __html: gtmBoot }} />
         <script dangerouslySetInnerHTML={{ __html: motionBoot }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
       </head>

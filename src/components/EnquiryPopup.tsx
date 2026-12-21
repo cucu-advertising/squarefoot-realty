@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import EnquiryForm from "./EnquiryForm";
 import { Mark } from "./Logo";
-import { enquiryOptionValues } from "@/lib/projects";
+import { enquiryOptionValues, getProject } from "@/lib/projects";
 import { markPopupClosed, popupDue } from "@/lib/enquiryPrompt";
 
 /** Pages that already are a form (or that the form links to) never get the pop-up. */
@@ -31,7 +31,8 @@ export default function EnquiryPopup() {
 
   // On a project page the form starts with that project chosen.
   const slug = path.startsWith("/projects/") ? path.split("/")[2] ?? "" : "";
-  const project = enquiryOptionValues.has(slug) ? slug : "";
+  const asked = getProject(slug)?.enquiryProject ?? slug;
+  const project = enquiryOptionValues.has(asked) ? asked : "";
 
   useEffect(() => {
     if (shown.current || SKIP.includes(path) || !popupDue()) return;

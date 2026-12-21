@@ -27,6 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: p.seo.title,
     description: p.seo.description,
+    ...(p.seo.keywords ? { keywords: p.seo.keywords } : {}),
     alternates: { canonical: `/projects/${p.slug}` },
     openGraph: {
       title: p.seo.title,
@@ -63,7 +64,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Residence",
+    "@type": p.type === "Commercial" ? "Place" : "Residence",
     name: p.name,
     description: p.overview?.[0] ?? p.pitch,
     url: `${site.url}/projects/${p.slug}`,
@@ -75,8 +76,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   // Offered only when the PDF is on the server (read when the site is built).
   const brochure = p.brochure ? getBrochure(p.brochure) : undefined;
   const brochureHref = brochure ? `/brochures?project=${brochure.slug}` : "";
+  const enquiryProject = p.enquiryProject ?? p.slug;
   const enquireCta = (cls: string) => (
-    <EnquireButton className={cls} project={p.slug} source="project-cta">
+    <EnquireButton className={cls} project={enquiryProject} source="project-cta">
       {isUpcoming ? "Register interest" : "Enquire now"}
     </EnquireButton>
   );
@@ -98,7 +100,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         title={p.name}
         links={
           <>
-            <EnquireButton className="tlink" project={p.slug} source="project-hero" icon="">
+            <EnquireButton className="tlink" project={enquiryProject} source="project-hero" icon="">
               <span className="tlink__t">{isUpcoming ? "Register interest" : "Enquire now"}</span>
               <span className="tlink__a" aria-hidden>
                 →

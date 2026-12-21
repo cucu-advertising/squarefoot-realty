@@ -7,8 +7,10 @@ import Link from "next/link";
 import { availableBrochures } from "@/lib/brochures";
 
 export const metadata: Metadata = {
-  title: "Contact Squarefoot Realty | Hyderabad",
-  description: "Enquire about Squarefoot Realty projects or book a site visit. Our team replies promptly.",
+  title: "Hyderabad Real Estate | Premium duplex villas in Hyderabad - Contact",
+  description:
+    "Connect with Squarefoot Realty for Hyderabad Real Estate enquiries. Explore Premium duplex villas in Hyderabad and find your ideal residential property.",
+  keywords: "squarefoot realty contact, real estate in hyderabad, villas in hyderabad, residential apartments, luxury villa projects, property developers in hyderabad",
   alternates: { canonical: "/contact" },
 };
 
