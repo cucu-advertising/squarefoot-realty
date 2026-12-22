@@ -94,11 +94,10 @@ check("Unknown project 404", (await fetch(`${BASE}/projects/nope`)).status === 4
   check("Menu and footer link Trans Arcade to /projects/trans-arcade, nothing to /projects#delivered", home.includes('href="/projects/trans-arcade"') && !home.includes('href="/projects#delivered"'));
   const map = await (await fetch(`${BASE}/sitemap.xml`)).text();
   check("Sitemap is the client's file, byte for byte, listing /projects/trans-arcade/", map === fs.readFileSync("public/sitemap.xml", "utf8") && map.includes("<loc>https://sftrealty.in/projects/trans-arcade/</loc>") && map.split("<loc>").length === 13);
-  // Canonical URLs exactly as in the client's sheet (some end in "/", some do not), one per page, in <head>.
-  const CANONICAL = { "/": "/", "/about": "/about", "/projects": "/projects", "/contact": "/contact",
-    "/projects/squarefoot-origin": "/projects/squarefoot-origin/", "/projects/the-urban-ranch": "/projects/the-urban-ranch/",
-    "/projects/the-square": "/projects/the-square/", "/projects/challa-elite": "/projects/challa-elite/",
-    "/projects/trans-elite": "/projects/trans-elite/", "/projects/trans-arcade": "/projects/trans-arcade" };
+  // Canonical URLs: the sheet's addresses, each ending in "/" like the sitemap; one per page, in <head>.
+  const CANONICAL = Object.fromEntries(["/", "/about", "/projects", "/contact", "/brochures", "/privacy",
+    "/projects/squarefoot-origin", "/projects/the-urban-ranch", "/projects/the-square", "/projects/challa-elite",
+    "/projects/trans-elite", "/projects/trans-arcade"].map((p) => [p, p === "/" ? "/" : `${p}/`]));
   for (const [p, want] of Object.entries(CANONICAL)) {
     const html = await (await fetch(BASE + p)).text();
     const all = [...html.matchAll(/<link rel="canonical" href="([^"]*)"/g)].map((m) => m[1]);
