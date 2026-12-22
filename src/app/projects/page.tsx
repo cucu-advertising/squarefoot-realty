@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Canonical from "@/components/Canonical";
 import Hero from "@/components/Hero";
 import OurProjects from "@/components/OurProjects";
 import DeliveredReel from "@/components/DeliveredReel";
@@ -11,13 +12,13 @@ export const metadata: Metadata = {
   description:
     "Explore Premium Villas and Residential Projects in Hyderabad by Squarefoot Realty. Discover thoughtfully planned homes in promising locations.",
   keywords: "residential projects in hyderabad, villa projects in hyderabad, upcoming villa projects in hyderabad, luxury villa projects, apartments in hyderabad, villa communities in hyderabad",
-  alternates: { canonical: "/projects" },
 };
 
 /** Same structure as the home page: hero → ongoing projects (sideways row) → completed (reel) → closing. */
 export default function ProjectsPage() {
   return (
     <>
+      <Canonical path="/projects" />
       <Hero
         image={{ src: "/images/the-square/masterplan-aerial.jpg", width: 3840, height: 2160, alt: "Aerial view of The Square beside the Outer Ring Road" }}
         position="50% 55%"

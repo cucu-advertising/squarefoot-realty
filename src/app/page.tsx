@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
+import Canonical from "@/components/Canonical";
 import { EnquireButton } from "@/components/Enquiry";
 import { Mark } from "@/components/Logo";
 import { TLink } from "@/components/ui";
@@ -16,7 +17,6 @@ export const metadata: Metadata = {
   description:
     "Explore the Best Luxury Villa Projects in Hyderabad with Squarefoot Realty. Discover thoughtfully planned homes and premium residential communities.",
   keywords: "villa projects in hyderabad, villas in hyderabad, luxury villas in hyderabad, residential apartments, apartments in hyderabad, luxury homes in hyderabad, villa homes",
-  alternates: { canonical: "/" },
 };
 
 const SQ = "/images/the-square";
@@ -37,6 +37,7 @@ export default function Home() {
 
   return (
     <>
+      <Canonical path="/" />
       {/* 01 — Immersive hero */}
       <Hero
         image={img("avenue", 3840, 2160, "Tree-lined avenue of duplex villas at The Square")}

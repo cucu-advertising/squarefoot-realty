@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import Canonical from "@/components/Canonical";
 import { EnquireButton } from "@/components/Enquiry";
 import { TLink } from "@/components/ui";
 import Hero from "@/components/Hero";
@@ -28,7 +29,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: p.seo.title,
     description: p.seo.description,
     ...(p.seo.keywords ? { keywords: p.seo.keywords } : {}),
-    alternates: { canonical: `/projects/${p.slug}` },
     openGraph: {
       title: p.seo.title,
       description: p.seo.description,
@@ -85,6 +85,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
   return (
     <>
+      <Canonical path={`/projects/${p.slug}`} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       {/* 01 — Hero */}

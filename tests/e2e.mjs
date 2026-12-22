@@ -84,7 +84,7 @@ check("Unknown project 404", (await fetch(`${BASE}/projects/nope`)).status === 4
     const head = html.slice(0, html.indexOf("</head>"));
     const ver = metaContent(head, "google-site-verification");
     check(`${p}: Search Console tag in <head>`, ver.length === 2 && ver.includes("a_Vlx3ufbx8YTbU3SW-2teDdcvR3ib7QYrN2oyOUFiY") && ver.includes("a_VIx3ufbx8YTbU3SW-2teDdcvR3ib7QYrN2oyOUFiY"), ver.join(" | "));
-    check(`${p}: Google Tag Manager in <head>`, head.includes('src="https://www.googletagmanager.com/gtm.js?id=GTM-P6K76FKW"') && head.includes("window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());") && html.split('<script async="" src="https://www.googletagmanager.com/gtm.js?id=GTM-P6K76FKW">').length === 2);
+    check(`${p}: Google Tag Manager in <head>`, head.includes('src="https://www.googletagmanager.com/gtm.js?id=GTM-MLXPD7RV"') && head.includes("window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());") && html.split('<script async="" src="https://www.googletagmanager.com/gtm.js?id=GTM-MLXPD7RV">').length === 2);
   }
   const arcade = await (await fetch(`${BASE}/projects/trans-arcade`)).text();
   check("Trans Arcade page: name, commercial, Adibatla, 60,000 sft, OC, its photo", ["Trans Arcade", "Commercial", "Adibatla · ORR Exit-12", "60,000", "Occupancy certificate received", "/images/trans-arcade/exterior.jpg"].every((x) => arcade.includes(x)));
@@ -93,7 +93,21 @@ check("Unknown project 404", (await fetch(`${BASE}/projects/nope`)).status === 4
   const home = await (await fetch(`${BASE}/`)).text();
   check("Menu and footer link Trans Arcade to /projects/trans-arcade, nothing to /projects#delivered", home.includes('href="/projects/trans-arcade"') && !home.includes('href="/projects#delivered"'));
   const map = await (await fetch(`${BASE}/sitemap.xml`)).text();
-  check("Sitemap lists /projects/trans-arcade", map.includes("/projects/trans-arcade</loc>"));
+  check("Sitemap is the client's file, byte for byte, listing /projects/trans-arcade/", map === fs.readFileSync("public/sitemap.xml", "utf8") && map.includes("<loc>https://sftrealty.in/projects/trans-arcade/</loc>") && map.split("<loc>").length === 13);
+  // Canonical URLs exactly as in the client's sheet (some end in "/", some do not), one per page, in <head>.
+  const CANONICAL = { "/": "/", "/about": "/about", "/projects": "/projects", "/contact": "/contact",
+    "/projects/squarefoot-origin": "/projects/squarefoot-origin/", "/projects/the-urban-ranch": "/projects/the-urban-ranch/",
+    "/projects/the-square": "/projects/the-square/", "/projects/challa-elite": "/projects/challa-elite/",
+    "/projects/trans-elite": "/projects/trans-elite/", "/projects/trans-arcade": "/projects/trans-arcade" };
+  for (const [p, want] of Object.entries(CANONICAL)) {
+    const html = await (await fetch(BASE + p)).text();
+    const all = [...html.matchAll(/<link rel="canonical" href="([^"]*)"/g)].map((m) => m[1]);
+    const head = html.slice(0, html.indexOf("</head>"));
+    const got = (all[0] ?? "").replace(/^https?:\/\/[^/]+/, "");
+    check(`${p}: canonical is exactly ${want}`, all.length === 1 && head.includes('rel="canonical"') && got === want, all.join(" | "));
+  }
+  const robots = await (await fetch(`${BASE}/robots.txt`)).text();
+  check("robots.txt: the sheet's rules, Sitemap line naming sitemap.xml", /^User-Agent: \*\nDisallow: \nDisallow: \/cgi-bin\/\n\nSitemap: https?:\/\/[^/\s]+\/sitemap\.xml\n?$/.test(robots), JSON.stringify(robots));
 }
 
 // ---------- Brochure files are not public ----------

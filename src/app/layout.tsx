@@ -30,9 +30,9 @@ export const metadata: Metadata = {
   verification: { google: ["a_Vlx3ufbx8YTbU3SW-2teDdcvR3ib7QYrN2oyOUFiY", "a_VIx3ufbx8YTbU3SW-2teDdcvR3ib7QYrN2oyOUFiY"] },
 };
 
-// Google Tag Manager, in the <head> of every page: the client's code for container GTM-P6K76FKW,
+// Google Tag Manager, in the <head> of every page: the client's code for container GTM-MLXPD7RV,
 // plus the gtm.start line from Google's standard snippet so that "All Pages" triggers fire.
-const GTM_ID = "GTM-P6K76FKW";
+const GTM_ID = "GTM-MLXPD7RV";
 const gtmBoot = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});`;
 
 export const viewport: Viewport = {

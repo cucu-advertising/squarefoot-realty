@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Canonical from "@/components/Canonical";
 import ContactForm from "@/components/ContactForm";
 import MapEmbed from "@/components/MapEmbed";
 import { officePin } from "@/lib/sites";
@@ -11,7 +12,6 @@ export const metadata: Metadata = {
   description:
     "Connect with Squarefoot Realty for Hyderabad Real Estate enquiries. Explore Premium duplex villas in Hyderabad and find your ideal residential property.",
   keywords: "squarefoot realty contact, real estate in hyderabad, villas in hyderabad, residential apartments, luxury villa projects, property developers in hyderabad",
-  alternates: { canonical: "/contact" },
 };
 
 // Static page: the project in ?project=… is picked up in the browser by ContactForm, so the page
@@ -20,6 +20,7 @@ export default function Contact() {
   const c = site.contact;
   return (
     <>
+      <Canonical path="/contact" />
       <section id="form" className="section s-sand contact-page" data-head="light" aria-labelledby="contact-title">
         <div className="container contact__head">
           <span className="label label--dot">Contact us</span>

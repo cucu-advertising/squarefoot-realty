@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { Metadata } from "next";
+import Canonical from "@/components/Canonical";
 import Hero from "@/components/Hero";
 import Closing from "@/components/Closing";
 import Link from "next/link";
@@ -12,7 +13,6 @@ export const metadata: Metadata = {
   description:
     "Discover Villa Projects by trusted Real Estate Developers in Hyderabad. Learn about Squarefoot Realty's experience in creating quality residential spaces.",
   keywords: "real estate developers in hyderabad, residential projects in hyderabad, residential villas, villa ventures in hyderabad, luxury homes in hyderabad",
-  alternates: { canonical: "/about" },
 };
 
 const builds: { t: string; d: string; img?: string }[] = [
@@ -53,6 +53,7 @@ const founders = [
 export default function About() {
   return (
     <>
+      <Canonical path="/about" />
       <Hero
         image={{ src: "/images/the-square/terrace-view.jpg", width: 3840, height: 2160, alt: "Villa with terrace garden at The Square" }}
         position="50% 45%"
