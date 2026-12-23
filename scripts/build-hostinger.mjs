@@ -123,4 +123,4 @@ const mb = (n) => (n / 1048576).toFixed(1) + " MB";
 console.log(`\nHostinger build ready: ${path.relative(root, dest)}/  (site URL ${SITE_URL})`);
 console.log(`Images: ${count} resized, ${mb(before)} → ${mb(after)}; ${count * widths.length} screen-sized copies, ${mb(sized)}`);
 console.log(`Brochures: ${brochuresCopied.length ? brochuresCopied.join(", ") : "none (add PDFs to private/brochures/)"}`);
-console.log("Upload everything inside hostinger-upload/ (including .htaccess and sft-brochures/) to public_html, then set the two lines at the top of enquiry.php.");
+console.log("Upload everything inside hostinger-upload/ (including .htaccess and sft-brochures/) to public_html, then fill in the settings at the top of enquiry.php (email; MSG91 for the SMS code check, optional).");

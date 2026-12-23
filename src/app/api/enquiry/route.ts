@@ -4,6 +4,7 @@ import { validateEnquiry } from "@/lib/validation";
 import { deliverLead, CONSENT_TEXT, type Lead } from "@/lib/leads";
 import { getBrochure } from "@/lib/brochures";
 import { rateLimited, previousSubmission, rememberSubmission } from "@/lib/rateLimit";
+import { checkMobile, VERIFIED_COOKIE, VERIFIED_TTL_S } from "@/lib/otp";
 import {
   createToken,
   unlockedFromCookie,
@@ -50,7 +51,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: "That was quick! Please check your details and try again." }, { status: 400 });
   }
   const ip = clientIp(req);
-  if (rateLimited(ip)) {
+  if (rateLimited(ip, 12)) {
     return NextResponse.json({ ok: false, error: "Too many requests. Please try again in a few minutes." }, { status: 429 });
   }
 
@@ -66,9 +67,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: "This brochure is not available right now. Please call us and we will send it to you." }, { status: 404 });
   }
 
+  // The visitor's mobile number: checked by SMS code when that is switched on.
+  const mobile = await checkMobile({ phone: data.phone, body, ip, cookie: req.cookies.get(VERIFIED_COOKIE)?.value });
+  if (!mobile.done) return NextResponse.json(mobile.payload, { status: mobile.status });
+
   const now = new Date().toISOString();
   const lead: Lead = {
     ...data,
+    mobileCheck: mobile.check,
+    mobileCheckDetail: mobile.detail,
     id: crypto.randomUUID(),
     timestamp: now,
     consentText: CONSENT_TEXT,
@@ -88,6 +95,9 @@ export async function POST(req: NextRequest) {
 
   const payload: Record<string, unknown> = { ok: true, id: lead.id };
   const unlockedNow = brochures.filter((b) => b !== undefined);
+  const cookies: { name: string; value: string; path: string; maxAge: number }[] = [];
+  // Number checked: no new code for it from this browser for the next few hours.
+  if (mobile.cookie) cookies.push({ name: VERIFIED_COOKIE, value: mobile.cookie, path: "/api", maxAge: VERIFIED_TTL_S });
 
   if (unlockedNow.length) {
     // One short-lived link per brochure, plus a session cookie so the links keep working if reopened.
@@ -105,18 +115,13 @@ export async function POST(req: NextRequest) {
     payload.projectName = downloads[0].project;
     const unlocked = new Set(unlockedFromCookie(req.cookies.get(ACCESS_COOKIE)?.value));
     for (const b of unlockedNow) unlocked.add(b.slug);
-    const res = NextResponse.json(payload);
-    res.cookies.set(ACCESS_COOKIE, createToken({ projects: [...unlocked] }, ACCESS_TTL_S), {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-      path: "/api",
-      maxAge: ACCESS_TTL_S,
-    });
-    if (submissionId) rememberSubmission(submissionId, payload);
-    return res;
+    cookies.push({ name: ACCESS_COOKIE, value: createToken({ projects: [...unlocked] }, ACCESS_TTL_S), path: "/api", maxAge: ACCESS_TTL_S });
   }
 
   if (submissionId) rememberSubmission(submissionId, payload);
-  return NextResponse.json(payload);
+  const res = NextResponse.json(payload);
+  for (const c of cookies) {
+    res.cookies.set(c.name, c.value, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: c.path, maxAge: c.maxAge });
+  }
+  return res;
 }

@@ -22,7 +22,7 @@ export interface EnquiryInput {
 export type EnquiryData = EnquiryInput & Requirements;
 
 export type FieldErrors = Partial<
-  Record<"name" | "email" | "phone" | "project" | "brochures" | "consent" | "message" | "visitTime" | keyof Requirements, string>
+  Record<"name" | "email" | "phone" | "project" | "brochures" | "consent" | "message" | "visitTime" | "otp" | keyof Requirements, string>
 >;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;

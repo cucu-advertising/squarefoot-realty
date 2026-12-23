@@ -39,7 +39,7 @@ SITE_URL=https://www.example.in npm run build:hostinger
 
 This writes `hostinger-upload/`. Upload everything inside it (including `.htaccess` and the `sft-brochures/` folder) to `public_html`. In this version:
 
-- the enquiry forms post to `lead.php` (same validation and spam protection as `/api/enquiry`): the visitor's answers to the requirement questions (`src/lib/requirements.ts`) and their details. Each enquiry is saved to `website-enquiries/leads.csv` **next to** `public_html`, outside the website, and emailed when the two settings at the top of `enquiry.php` (`$SEND_TO`, `$SEND_FROM`) are filled in. `enquiry.php` only holds those two settings, so website updates leave it out and the settings stay;
+- the enquiry forms post to `lead.php` (same validation and spam protection as `/api/enquiry`): the visitor's answers to the requirement questions (`src/lib/requirements.ts`) and their details. Each enquiry is saved to `website-enquiries/leads.csv` **next to** `public_html`, outside the website, and emailed when the two email settings at the top of `enquiry.php` (`$SEND_TO`, `$SEND_FROM`) are filled in. `enquiry.php` only holds the settings (email, and MSG91 for the SMS code check), so website updates leave it out and the settings stay;
 - images are resized once at build time (there is no image optimiser on plain hosting);
 - brochures are handed out by `brochure.php`, the PHP twin of `/api/brochure` (see *Brochure downloads* below). The build copies each PDF from `private/brochures/` into `sft-brochures/` under an unguessable name; that folder is refused to web visitors twice (its own `.htaccess` and a rule in the site `.htaccess`). The signing key is made on first use and kept in `website-enquiries/`, outside `public_html`.
 
@@ -96,10 +96,27 @@ Three brochures are offered: **The Square**, **The Urban Ranch** and **Squarefoo
 ### How it works
 
 1. On `/brochures` the visitor ticks one, two or all three brochures (each shows its name, page count and size) and gives name, mobile, email and consent.
-2. The form is validated in the browser **and** on the server (`/api/enquiry`, or `lead.php` on Hostinger). Spam protection is a honeypot, a minimum fill time, a per-IP rate limit and a same-origin check. Duplicate submissions are idempotent.
+2. The form is validated in the browser **and** on the server (`/api/enquiry`, or `lead.php` on Hostinger). Spam protection is a honeypot, a minimum fill time, a per-IP rate limit and a same-origin check. Duplicate submissions are idempotent. When the SMS check is on, the mobile number is confirmed with a code first (see below).
 3. The lead (with the brochures asked for) is delivered to every configured destination. Download links are returned **only if at least one destination confirms**; otherwise the visitor gets a real error and no links.
 4. The server returns one signed, 15-minute link per brochure and sets an httpOnly 12-hour cookie for those brochures only, so an expired link still works in the same browser.
 5. `/api/brochure/[slug]` (or `brochure.php?b=<slug>`) sends the PDF as an attachment with a clear file name (e.g. `The-Square-Brochure-Squarefoot-Realty.pdf`) only with a valid link or cookie for **that** brochure. Without one, a browser is taken back to the form. No page contains a PDF address.
+
+## Mobile number check (SMS code)
+
+Before an enquiry or brochure request goes through, the visitor's mobile number can be checked with a one-time 6-digit code sent by SMS through [MSG91](https://msg91.com). It is **off** until MSG91 is set up:
+
+- Node: `MSG91_AUTHKEY` and `MSG91_OTP_TEMPLATE` (the ID of an OTP template from MSG91's OTP section; its text must contain `##OTP##`, and in India it must be linked to a DLT-approved template).
+- Hostinger: the `$MSG91_AUTHKEY` and `$MSG91_OTP_TEMPLATE` lines in `enquiry.php`.
+
+How it works (`src/lib/otp.ts`, `src/lib/sms.ts`; `hostinger/lead.php` does the same):
+
+1. The visitor answers the questions, gives their details and presses send. The server validates everything, makes a 6-digit code and asks MSG91 to send it (`POST https://control.msg91.com/api/v5/otp` with the authkey header, `template_id`, `mobile` and our own `otp`, per MSG91's SendOTP specification). Nothing is saved yet.
+2. The form shows a last step, "Verify your mobile". The right code (10 minutes, 5 tries, works once) lets the enquiry through. Only then is it saved and emailed, and only then are brochure links given. The code is checked on our server; it is never sent to the browser, and only a keyed hash of it is stored.
+3. A checked number needs no new code in the same browser for 12 hours (httpOnly cookie).
+4. Limits: a new code after 30 seconds; 5 codes per number per day; 10 per visitor per hour; 300 in all per day (protects the SMS balance).
+5. Codes go to Indian mobile numbers (+91) only. International numbers are accepted without a code. If MSG91 cannot send a code (wrong key or template, no balance, no answer) or the day's limit is reached, the enquiry is still accepted so no lead is lost. Each lead records the outcome (`mobileCheck` in Node; the "mobile verified" column in `leads.csv`; a "Mobile verified" line in the email), including MSG91's reason when sending failed.
+
+Tested against a local stand-in for MSG91 that answers as its specification shows (`tests/otp.mjs`), not against a real MSG91 account, because none was supplied. Send one real enquiry after setting it up.
 
 ## Lead destinations (set at least one in production)
 

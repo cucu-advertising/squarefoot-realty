@@ -5,6 +5,7 @@ import type { EnquiryData } from "./validation";
 import { enquiryOptions } from "./projects";
 import { BROCHURE_CATALOG } from "./brochureCatalog";
 import { REQUIREMENTS, requirementLabel } from "./requirements";
+import { mobileCheckLabel, type MobileCheck } from "./otp";
 
 export interface Lead extends EnquiryData {
   id: string;
@@ -14,6 +15,9 @@ export interface Lead extends EnquiryData {
   ip?: string;
   userAgent?: string;
   page?: string;
+  /** How the mobile number was checked (SMS code), see otp.ts. */
+  mobileCheck?: MobileCheck;
+  mobileCheckDetail?: string;
 }
 
 export const CONSENT_TEXT =
@@ -67,6 +71,7 @@ async function toEmail(lead: Lead): Promise<Result> {
       `Name: ${lead.name}`,
       `Email: ${lead.email}`,
       `Mobile: ${lead.phone}${lead.contactVia === "whatsapp" ? ` (WhatsApp: https://wa.me/${lead.phone.replace(/\D/g, "")})` : ""}`,
+      lead.mobileCheck && lead.mobileCheck !== "off" ? `Mobile verified: ${mobileCheckLabel(lead.mobileCheck, lead.mobileCheckDetail)}` : "",
       lead.visitTime ? `Preferred visit: ${lead.visitTime}` : "",
       lead.message ? `Message: ${lead.message}` : "",
       `Source: ${lead.source}${lead.page ? ` (${lead.page})` : ""}`,

@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "tsc --noEmit",
     "test:e2e": "node tests/e2e.mjs",
+    "test:otp": "node tests/otp.mjs",
     "build:hostinger": "node scripts/build-hostinger.mjs"
   },
   "engines": {

@@ -27,6 +27,14 @@ function secret() {
 const b64 = (b: Buffer | string) => Buffer.from(b).toString("base64url");
 const sign = (data: string) => crypto.createHmac("sha256", secret()).update(data).digest("base64url");
 
+/** A keyed hash with the same secret, for values that must not be guessable or forgeable (e.g. SMS codes). */
+export const hmac = (data: string) => sign(data);
+export function safeEqual(a: string, b: string) {
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+}
+
 export function createToken(payload: Record<string, unknown>, ttlSeconds: number) {
   const body = b64(JSON.stringify({ ...payload, exp: Math.floor(Date.now() / 1000) + ttlSeconds }));
   return `${body}.${sign(body)}`;

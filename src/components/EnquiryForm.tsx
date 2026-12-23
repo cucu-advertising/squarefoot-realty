@@ -67,7 +67,13 @@ export default function EnquiryForm({
     propertyType: "", purpose: "", budget: "", timeline: "", contactVia: "",
   });
   // Step 1: what the visitor is looking for. Step 2: their contact details, then send.
-  const [step, setStep] = useState<1 | 2>(1);
+  // Step 3 appears only when the server asks to check the mobile number with an SMS code.
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [verify, setVerify] = useState<{ to: string; length: number; challenge?: string } | null>(null);
+  const [code, setCode] = useState("");
+  const [resendAt, setResendAt] = useState(0);
+  const [clock, setClock] = useState(0);
+  const [notice, setNotice] = useState("");
   const stepRef = useRef<HTMLParagraphElement>(null);
   // What to focus once the other step is on screen: its heading, or a field that needs an answer.
   const pendingFocus = useRef<string | null>(null);
@@ -107,16 +113,24 @@ export default function EnquiryForm({
     if (k === "step") stepRef.current?.focus();
     else formRef.current?.querySelector<HTMLElement>(`[name="${k}"]`)?.focus();
   }, [step]);
-  const goTo = (n: 1 | 2, focus = "step") => {
+  const goTo = (n: 1 | 2 | 3, focus = "step") => {
     pendingFocus.current = focus;
     setStep(n);
   };
+  useEffect(() => {
+    if (step !== 3) return;
+    setClock(Date.now());
+    const t = setInterval(() => setClock(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [step]);
+  const resendWait = Math.max(0, Math.ceil((resendAt - clock) / 1000));
   const focusField = (k: string) =>
     requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>(`[name="${k}"]`)?.focus());
   const set = (k: keyof typeof values) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const value = e.target.type === "checkbox" ? (e.target as HTMLInputElement).checked : e.target.value;
     setValues((v) => ({ ...v, [k]: value }));
     if (errors[k as keyof FieldErrors]) setErrors((er) => ({ ...er, [k]: undefined }));
+    if (k === "phone") setVerify(null);
   };
 
   async function submit(e: React.FormEvent) {
@@ -140,11 +154,32 @@ export default function EnquiryForm({
       const back = onStepOne(check.errors);
       setErrors(check.errors);
       if (back.length) goTo(1, back[0]);
+      else if (step === 3) goTo(2, Object.keys(check.errors)[0]);
       else focusField(Object.keys(check.errors)[0]);
       return;
     }
+    if (step === 3 && verify) {
+      if (code.length !== verify.length) {
+        setErrors({ otp: `Please enter the ${verify.length}-digit code.` });
+        focusField("otp");
+        return;
+      }
+      return send(payload, { otp: code, otpChallenge: verify.challenge });
+    }
+    return send(payload, {});
+  }
+
+  /** Ask for a fresh SMS code (after the wait shown on the button). */
+  function resend() {
+    if (status === "sending" || resendWait > 0) return;
+    const payload = askBrochures ? { ...values, brochures, project: brochures[0] ?? "" } : values;
+    return send(payload, { otpResend: true });
+  }
+
+  async function send(payload: typeof values & { brochures?: string[] }, extra: Record<string, unknown>) {
     setStatus("sending");
     setServerError("");
+    setNotice("");
     try {
       const res = await fetch(process.env.NEXT_PUBLIC_ENQUIRY_ENDPOINT || "/api/enquiry", {
         method: "POST",
@@ -156,16 +191,37 @@ export default function EnquiryForm({
           page: window.location.pathname,
           startedAt: startedAt.current,
           submissionId: submissionId.current,
+          ...extra,
         }),
       });
       const data = await res.json().catch(() => ({}));
+      if (res.ok && data.otp && typeof data.otp.to === "string") {
+        // The server has sent an SMS code to the visitor's mobile: ask for it.
+        const fresh = data.otp.challenge !== verify?.challenge || step !== 3;
+        setVerify({ to: data.otp.to, length: Number(data.otp.length) || 6, challenge: data.otp.challenge });
+        setResendAt(Date.now() + (Number(data.otp.resendIn) || 0) * 1000);
+        setClock(Date.now());
+        setStatus("idle");
+        setErrors({});
+        if (fresh) setCode("");
+        if (extra.otpResend) setNotice(`We have sent a new code to ${data.otp.to}.`);
+        if (step !== 3) goTo(3, "otp");
+        else focusField("otp");
+        return;
+      }
       if (!res.ok || !data.ok) {
+        const fields: FieldErrors = data.fields ?? {};
         if (data.fields) {
-          setErrors(data.fields);
-          const back = onStepOne(data.fields);
+          setErrors(fields);
+          const back = onStepOne(fields);
+          const details = Object.keys(fields).filter((k) => k !== "otp" && !back.includes(k as keyof FieldErrors));
           if (back.length) goTo(1, back[0]);
+          else if (step === 3 && details.length) goTo(2, details[0]);
+          else if (fields.otp) focusField("otp");
         }
-        setServerError(data.error ?? "Something went wrong. Please try again or call us directly.");
+        // A wrong code is shown under the code box; anything else above the buttons.
+        const onlyCode = Object.keys(fields).length === 1 && fields.otp;
+        setServerError(onlyCode ? "" : data.error ?? "Something went wrong. Please try again or call us directly.");
         setStatus("error");
         submissionId.current = newId();
         return;
@@ -179,6 +235,8 @@ export default function EnquiryForm({
       // with every answer and detail still filled in.
       pendingFocus.current = null;
       setStep(1);
+      setVerify(null);
+      setCode("");
       onSuccess(data as EnquirySuccess);
     } catch {
       setServerError("We couldn't reach the server. Please check your connection and try again.");
@@ -204,7 +262,15 @@ export default function EnquiryForm({
   return (
     <form ref={formRef} className={`form ${dark ? "on-dark" : ""}`} onSubmit={submit} noValidate aria-busy={sending} data-step={step}>
       <p ref={stepRef} className="form__step" tabIndex={-1} aria-live="polite">
-        <span>Step {step} of 2</span> {step === 1 ? "Your requirements" : "Your details"}
+        {step === 3 ? (
+          <>
+            <span>Last step</span> Verify your mobile
+          </>
+        ) : (
+          <>
+            <span>Step {step} of 2</span> {step === 1 ? "Your requirements" : "Your details"}
+          </>
+        )}
       </p>
       {step === 1 && (
         <>
@@ -341,6 +407,70 @@ export default function EnquiryForm({
               ) : (
                 <>
                   {label} <span className="arr" aria-hidden>{kind === "brochure" ? "↓" : "↗"}</span>
+                </>
+              )}
+            </button>
+          </div>
+        </>
+      )}
+      {step === 3 && verify && (
+        <>
+          <p className="otp__lead">
+            We have sent a {verify.length}-digit code by SMS to <strong>{verify.to}</strong>. Enter it here to{" "}
+            {kind === "brochure" ? "get your brochure" : "send your enquiry"}.
+          </p>
+          <div className={`field ${errors.otp ? "has-error" : ""}`}>
+            <label htmlFor={`${uid}-otp`}>
+              SMS code <span className="req" aria-hidden>*</span>
+            </label>
+            <input
+              id={`${uid}-otp`}
+              name="otp"
+              className="otp__input"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="[0-9]*"
+              maxLength={verify.length}
+              placeholder={"0".repeat(verify.length)}
+              value={code}
+              onChange={(e) => {
+                setCode(e.target.value.replace(/\D/g, "").slice(0, verify.length));
+                if (errors.otp) setErrors((er) => ({ ...er, otp: undefined }));
+              }}
+              {...a11y("otp")}
+            />
+            {err("otp")}
+          </div>
+          <div className="otp__links">
+            <button type="button" className="otp__link" onClick={resend} disabled={sending || resendWait > 0}>
+              {resendWait > 0 ? `Send a new code in ${resendWait}s` : "Send a new code"}
+            </button>
+            <button type="button" className="otp__link" onClick={() => goTo(2, "phone")} disabled={sending}>
+              Change number
+            </button>
+          </div>
+          {notice && (
+            <p className="otp__notice" role="status">
+              {notice}
+            </p>
+          )}
+          {status === "error" && serverError && (
+            <p className="form__status" role="alert">
+              {serverError}
+            </p>
+          )}
+          <div className="form__nav">
+            <button type="button" className="pill pill--ghost" onClick={() => goTo(2)} disabled={sending}>
+              <span className="arr" aria-hidden>←</span> Back
+            </button>
+            <button type="submit" className={`pill pill--block ${dark ? "pill--light" : ""}`} disabled={sending}>
+              {sending ? (
+                <>
+                  <span className="spinner" aria-hidden /> Checking…
+                </>
+              ) : (
+                <>
+                  Verify and {label.charAt(0).toLowerCase() + label.slice(1)} <span className="arr" aria-hidden>{kind === "brochure" ? "↓" : "↗"}</span>
                 </>
               )}
             </button>
