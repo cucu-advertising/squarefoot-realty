@@ -1,5 +1,6 @@
 import { enquiryOptionValues } from "./projects";
 import { brochureSlugs } from "./brochureCatalog";
+import { REQUIREMENTS, type Requirements } from "./requirements";
 
 export type EnquiryKind = "brochure" | "contact" | "interest";
 
@@ -17,7 +18,12 @@ export interface EnquiryInput {
   source: string;
 }
 
-export type FieldErrors = Partial<Record<"name" | "email" | "phone" | "project" | "brochures" | "consent" | "message" | "visitTime", string>>;
+/** An enquiry with the visitor's answers to the requirement questions (see requirements.ts). */
+export type EnquiryData = EnquiryInput & Requirements;
+
+export type FieldErrors = Partial<
+  Record<"name" | "email" | "phone" | "project" | "brochures" | "consent" | "message" | "visitTime" | keyof Requirements, string>
+>;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -35,7 +41,7 @@ const clean = (v: unknown, max: number) =>
   typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : "";
 
 export function validateEnquiry(body: Record<string, unknown>):
-  | { ok: true; data: EnquiryInput }
+  | { ok: true; data: EnquiryData }
   | { ok: false; errors: FieldErrors } {
   const errors: FieldErrors = {};
   const kind = (["brochure", "contact", "interest"] as const).includes(body.kind as EnquiryKind)
@@ -63,11 +69,18 @@ export function validateEnquiry(body: Record<string, unknown>):
     else if (!brochures.includes(project)) project = brochures[0];
   }
   if (!enquiryOptionValues.has(project) && !errors.brochures) errors.project = "Please choose a project.";
+  // Every requirement question needs one of its own answers.
+  const answers = {} as Requirements;
+  for (const q of REQUIREMENTS) {
+    const v = clean(body[q.key], 40);
+    if (q.options.some((o) => o.value === v)) answers[q.key] = v;
+    else errors[q.key] = "Please choose one.";
+  }
   if (!consent) errors.consent = "Please confirm we may contact you.";
 
   if (Object.keys(errors).length) return { ok: false, errors };
   return {
     ok: true,
-    data: { kind, name, email, phone: phone!, project, message: message || undefined, visitTime: visitTime || undefined, brochures, consent, source },
+    data: { kind, name, email, phone: phone!, project, ...answers, message: message || undefined, visitTime: visitTime || undefined, brochures, consent, source },
   };
 }

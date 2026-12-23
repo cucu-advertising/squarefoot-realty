@@ -39,7 +39,7 @@ SITE_URL=https://www.example.in npm run build:hostinger
 
 This writes `hostinger-upload/`. Upload everything inside it (including `.htaccess` and the `sft-brochures/` folder) to `public_html`. In this version:
 
-- the contact form posts to `enquiry.php` (same validation and spam protection as `/api/enquiry`). Each enquiry is saved to `website-enquiries/enquiries.csv` **next to** `public_html`, outside the website, and emailed when the two settings at the top of `enquiry.php` (`$SEND_TO`, `$SEND_FROM`) are filled in;
+- the enquiry forms post to `lead.php` (same validation and spam protection as `/api/enquiry`): the visitor's answers to the requirement questions (`src/lib/requirements.ts`) and their details. Each enquiry is saved to `website-enquiries/leads.csv` **next to** `public_html`, outside the website, and emailed when the two settings at the top of `enquiry.php` (`$SEND_TO`, `$SEND_FROM`) are filled in. `enquiry.php` only holds those two settings, so website updates leave it out and the settings stay;
 - images are resized once at build time (there is no image optimiser on plain hosting);
 - brochures are handed out by `brochure.php`, the PHP twin of `/api/brochure` (see *Brochure downloads* below). The build copies each PDF from `private/brochures/` into `sft-brochures/` under an unguessable name; that folder is refused to web visitors twice (its own `.htaccess` and a rule in the site `.htaccess`). The signing key is made on first use and kept in `website-enquiries/`, outside `public_html`.
 
@@ -96,7 +96,7 @@ Three brochures are offered: **The Square**, **The Urban Ranch** and **Squarefoo
 ### How it works
 
 1. On `/brochures` the visitor ticks one, two or all three brochures (each shows its name, page count and size) and gives name, mobile, email and consent.
-2. The form is validated in the browser **and** on the server (`/api/enquiry`, or `enquiry.php` on Hostinger). Spam protection is a honeypot, a minimum fill time, a per-IP rate limit and a same-origin check. Duplicate submissions are idempotent.
+2. The form is validated in the browser **and** on the server (`/api/enquiry`, or `lead.php` on Hostinger). Spam protection is a honeypot, a minimum fill time, a per-IP rate limit and a same-origin check. Duplicate submissions are idempotent.
 3. The lead (with the brochures asked for) is delivered to every configured destination. Download links are returned **only if at least one destination confirms**; otherwise the visitor gets a real error and no links.
 4. The server returns one signed, 15-minute link per brochure and sets an httpOnly 12-hour cookie for those brochures only, so an expired link still works in the same browser.
 5. `/api/brochure/[slug]` (or `brochure.php?b=<slug>`) sends the PDF as an attachment with a clear file name (e.g. `The-Square-Brochure-Squarefoot-Realty.pdf`) only with a valid link or cookie for **that** brochure. Without one, a browser is taken back to the form. No page contains a PDF address.

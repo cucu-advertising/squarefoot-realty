@@ -4,7 +4,7 @@
  *   npm run build:hostinger            → hostinger-upload/  (upload its contents to public_html)
  *   SITE_URL=https://example.in npm run build:hostinger
  *
- * The Node-only parts are replaced: API routes (the forms post to enquiry.php instead, and
+ * The Node-only parts are replaced: API routes (the forms post to lead.php instead, and
  * brochures are served by brochure.php) and image optimisation (images are resized here once).
  *
  * Brochures: each PDF in private/brochures/ that is in src/lib/brochure-catalog.json is copied to
@@ -34,7 +34,7 @@ try {
   result = spawnSync(process.execPath, [path.join(root, "node_modules/next/dist/bin/next"), "build"], {
     cwd: root,
     stdio: "inherit",
-    env: { ...process.env, STATIC_EXPORT: "1", NEXT_PUBLIC_SITE_URL: SITE_URL, NEXT_PUBLIC_ENQUIRY_ENDPOINT: "/enquiry.php" },
+    env: { ...process.env, STATIC_EXPORT: "1", NEXT_PUBLIC_SITE_URL: SITE_URL, NEXT_PUBLIC_ENQUIRY_ENDPOINT: "/lead.php" },
   });
 } finally {
   renameSync(apiHeld, api);
@@ -85,6 +85,7 @@ for (const file of walk(imagesDir).filter((f) => /\.jpe?g$/i.test(f))) {
 }
 
 cpSync(path.join(root, "hostinger/enquiry.php"), path.join(dest, "enquiry.php"));
+cpSync(path.join(root, "hostinger/lead.php"), path.join(dest, "lead.php"));
 cpSync(path.join(root, "hostinger/.htaccess"), path.join(dest, ".htaccess"));
 cpSync(path.join(root, "hostinger/brochure.php"), path.join(dest, "brochure.php"));
 

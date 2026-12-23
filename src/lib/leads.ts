@@ -1,11 +1,12 @@
 import "server-only";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { EnquiryInput } from "./validation";
+import type { EnquiryData } from "./validation";
 import { enquiryOptions } from "./projects";
 import { BROCHURE_CATALOG } from "./brochureCatalog";
+import { REQUIREMENTS, requirementLabel } from "./requirements";
 
-export interface Lead extends EnquiryInput {
+export interface Lead extends EnquiryData {
   id: string;
   timestamp: string;
   consentText: string;
@@ -62,9 +63,10 @@ async function toEmail(lead: Lead): Promise<Result> {
       `Type: ${kind}`,
       `Project: ${projectLabel}`,
       lead.brochures?.length ? `Brochures: ${lead.brochures.map((b) => BROCHURE_CATALOG.find((c) => c.slug === b)?.title ?? b).join(", ")}` : "",
+      ...REQUIREMENTS.map((q) => `${q.label}: ${requirementLabel(q.key, lead[q.key])}`),
       `Name: ${lead.name}`,
       `Email: ${lead.email}`,
-      `Mobile: ${lead.phone}`,
+      `Mobile: ${lead.phone}${lead.contactVia === "whatsapp" ? ` (WhatsApp: https://wa.me/${lead.phone.replace(/\D/g, "")})` : ""}`,
       lead.visitTime ? `Preferred visit: ${lead.visitTime}` : "",
       lead.message ? `Message: ${lead.message}` : "",
       `Source: ${lead.source}${lead.page ? ` (${lead.page})` : ""}`,

@@ -635,16 +635,16 @@ export const menuProjects = ["squarefoot-origin", "the-urban-ranch", "the-square
 export const menuHref = (p: Project) => (p.hasPage ? `/projects/${p.slug}` : "/projects#delivered");
 export const menuStatus = (p: Project) => (p.status === "completed" ? "Completed" : "Ongoing");
 
-/** Options for enquiry forms, in the order the "I am interested in" list shows them.
- *  Entries marked hidden are left out of that list but still accepted, so an enquiry from the
- *  Trans Elite page keeps its project. */
+/** Projects for enquiry forms, in the order the form shows them: the three the client named.
+ *  Entries marked hidden are offered only when the visitor arrives from that project's page
+ *  (e.g. Trans Elite, or Trans Arcade → Commercial), and are still accepted by the server. */
 export const enquiryOptions: { value: string; label: string; hidden?: boolean }[] = [
-  { value: "squarefoot-origin", label: "Squarefoot Origin villas" },
   { value: "the-urban-ranch", label: "The Urban Ranch" },
   { value: "the-square", label: "The Square" },
-  { value: "challa-elite", label: "Challa Elite" },
-  { value: "layouts-plots", label: "Layouts and plots" },
+  { value: "squarefoot-origin", label: "Squarefoot Origin" },
+  { value: "challa-elite", label: "Challa Elite", hidden: true },
   { value: "trans-elite", label: "Trans Elite", hidden: true },
+  { value: "layouts-plots", label: "Layouts and plots", hidden: true },
   { value: "commercial", label: "Commercial", hidden: true },
   { value: "other", label: "Other", hidden: true },
 ];

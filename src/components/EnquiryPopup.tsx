@@ -149,7 +149,7 @@ export default function EnquiryPopup() {
               <h2 id="epop-title" className="modal__title epop__title">
                 Let&apos;s find your new home.
               </h2>
-              <p className="muted t-small epop__lead">Share your details and our team will get in touch with you.</p>
+              <p className="muted t-small epop__lead">Tell us what you are looking for, and our team will get in touch with you.</p>
               <EnquiryForm
                 kind="contact"
                 project={project}

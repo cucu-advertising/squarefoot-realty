@@ -23,12 +23,25 @@ const valid = (over = {}) => ({
   email: "test.visitor@example.com",
   phone: "9876543210",
   project: "the-square",
+  propertyType: "under-construction",
+  purpose: "investment",
+  budget: "4-5cr",
+  timeline: "3-months",
+  contactVia: "whatsapp",
   consent: true,
   source: "e2e",
   startedAt: Date.now() - 10_000,
   submissionId: crypto.randomUUID(),
   ...over,
 });
+// The enquiry forms ask the requirement questions first (step 1), then the contact details (step 2).
+const REQ_ANSWERS = ["Under construction", "Self-use", "₹4 – 5 Cr", "Within 3 months", "WhatsApp"];
+const answerRequirements = async (scope, project) => {
+  if (project) await scope.getByRole("radio", { name: project, exact: true }).check();
+  for (const a of REQ_ANSWERS) await scope.getByRole("radio", { name: a, exact: true }).check();
+  await scope.getByRole("button", { name: /Next: your details/ }).click();
+};
+const chosenProject = (scope) => scope.locator('input[name="project"]').evaluateAll((els) => els.find((e) => e.checked)?.value ?? "");
 const post = (body, headers = {}) =>
   fetch(`${BASE}/api/enquiry`, {
     method: "POST",
@@ -132,6 +145,11 @@ for (const p of ["/the-square.pdf", "/brochures/the-square.pdf", "/private/broch
   const j = await r.json();
   check("Server rejects invalid fields (422)", r.status === 422 && j.fields?.name && j.fields?.email && j.fields?.phone && j.fields?.consent, JSON.stringify(j.fields));
 }
+{
+  const r = await post(valid({ propertyType: undefined, purpose: "", budget: "10cr", timeline: "someday", contactVia: "fax" }));
+  const j = await r.json();
+  check("Server rejects missing or unknown requirement answers (422)", r.status === 422 && ["propertyType", "purpose", "budget", "timeline", "contactVia"].every((k) => j.fields?.[k]), JSON.stringify(j.fields));
+}
 check("Honeypot rejected", (await post(valid({ company: "spam inc" }))).status === 400);
 check("Too-fast submission rejected", (await post(valid({ startedAt: Date.now() }))).status === 400);
 check("Cross-origin POST rejected", (await post(valid(), { origin: "https://evil.example" })).status === 403);
@@ -157,6 +175,7 @@ check("Lead recorded once", leadCount() === before + 1, `${before} → ${leadCou
   const lead = JSON.parse(fs.readFileSync(LEADS, "utf8").trim().split("\n").pop());
   const fields = ["name", "email", "phone", "project", "source", "timestamp", "consent", "consentText", "consentAt", "kind"];
   check("Lead has name/email/phone/project/source/timestamp/consent", fields.every((f) => lead[f] !== undefined) && lead.phone === "+919876543210", fields.filter((f) => lead[f] === undefined).join(","));
+  check("Lead keeps the requirement answers", lead.propertyType === "under-construction" && lead.purpose === "investment" && lead.budget === "4-5cr" && lead.timeline === "3-months" && lead.contactVia === "whatsapp", JSON.stringify(lead).slice(0, 200));
 }
 {
   const dup = await post(sub);
@@ -241,27 +260,40 @@ const toY = (page, y) => page.evaluate((y) => (window.__lenis ? window.__lenis.s
   check("Brochure form ticks the project you came from", (await box("The Square brochure").isChecked()) && !(await box("The Urban Ranch brochure").isChecked()) && !(await box("Squarefoot Origin brochure").isChecked()));
   check("Brochure choices show pages and size", /PDF · 27 pages · \d+ MB/.test(await page.locator(".bro-opt").first().innerText()));
   check("No download links before the form is sent", (await page.locator('a[href*="/api/brochure/"], a[href*=".pdf"], a[download]').count()) === 0);
+  check("Brochure form starts with the questions (step 1 of 2), details come after", (await page.locator('form[data-step="1"]').count()) === 1 && (await page.getByLabel(/Full name/).count()) === 0 && (await page.getByRole("radio", { name: "Above ₹5 Cr", exact: true }).count()) === 1);
+  await page.getByRole("button", { name: /Next: your details/ }).click();
+  check("Next with nothing answered: each question asks for a choice, still on step 1", (await page.getByText("Please choose one.").count()) === 5 && (await page.locator('form[data-step="1"]').count()) === 1);
   await box("The Square brochure").uncheck();
+  await answerRequirements(page);
+  check("Next with no brochure ticked shows an error, no download", (await page.getByText("Please choose at least one brochure.").count()) === 1 && (await page.locator('form[data-step="1"]').count()) === 1 && (await page.locator("a[download]").count()) === 0);
+  await box("The Square brochure").check();
+  await box("The Urban Ranch brochure").check();
+  await page.getByRole("button", { name: /Next: your details/ }).click();
+  check("With every question answered, Next moves to the details (step 2 of 2)", (await page.locator('form[data-step="2"]').count()) === 1 && (await page.getByText("Step 2 of 2").count()) === 1);
+  await page.getByRole("button", { name: /Back/ }).click();
+  check("Back returns to the questions with the answers kept", (await page.getByRole("radio", { name: "₹4 – 5 Cr", exact: true }).isChecked()) && (await box("The Urban Ranch brochure").isChecked()));
+  await page.getByRole("button", { name: /Next: your details/ }).click();
   await page.getByLabel(/Full name/).fill("Brochure Tester");
   await page.getByLabel(/Mobile number/).fill("9876501234");
   await page.getByLabel(/^Email/).fill("brochure.tester@example.com");
   await page.getByRole("checkbox", { name: /I agree/ }).check();
   await sleep(2600);
-  await page.getByRole("button", { name: /Get the brochure/ }).click();
-  check("Sending with no brochure ticked shows an error, no download", (await page.getByText("Please choose at least one brochure.").count()) === 1 && (await page.locator("a[download]").count()) === 0);
-  await box("The Square brochure").check();
-  await box("The Urban Ranch brochure").check();
   check("Button says brochures when two are ticked", (await page.getByRole("button", { name: /Get the brochures/ }).count()) === 1);
   const leadsBefore = leadCount();
   await page.getByRole("button", { name: /Get the brochures/ }).click();
   await page.getByRole("heading", { name: "Your brochures are ready." }).waitFor({ timeout: 10000 });
   const links = page.locator(".bro-dl a");
   check("After sending: one named download per chosen brochure", (await links.count()) === 2 && (await links.nth(0).innerText()).includes("The Square brochure") && (await links.nth(1).innerText()).includes("The Urban Ranch brochure"));
-  check("Brochure enquiry recorded as a lead", leadCount() === leadsBefore + 1);
+  {
+    const lead = JSON.parse(fs.readFileSync(LEADS, "utf8").trim().split("\n").pop());
+    check("Brochure enquiry recorded as a lead, with the answers", leadCount() === leadsBefore + 1 && lead.propertyType === "under-construction" && lead.purpose === "self-use" && lead.budget === "4-5cr" && lead.timeline === "3-months" && lead.contactVia === "whatsapp", JSON.stringify(lead).slice(0, 220));
+  }
   const [dl] = await Promise.all([page.waitForEvent("download"), links.nth(1).click()]);
   const saved = await dl.path();
   check("Download saves the right brochure under its clear name", dl.suggestedFilename() === "The-Urban-Ranch-Brochure-Squarefoot-Realty.pdf" && sha(fs.readFileSync(saved)) === sha(fs.readFileSync("private/brochures/the-urban-ranch.pdf")), dl.suggestedFilename());
   await page.getByRole("button", { name: "Get another brochure" }).click();
+  check("'Get another brochure' starts from the choices with the answers kept", (await page.locator('form[data-step="1"]').count()) === 1 && (await page.getByRole("radio", { name: "Within 3 months", exact: true }).isChecked()));
+  await page.getByRole("button", { name: /Next: your details/ }).click();
   check("'Get another brochure' keeps the details filled in", (await page.getByLabel(/Full name/).inputValue()) === "Brochure Tester");
   // Phone layout: no sideways scroll on the brochure page.
   await page.setViewportSize({ width: 375, height: 760 });
@@ -281,7 +313,7 @@ for (const [tag, opts] of [["desktop", { viewport: { width: 1440, height: 900 } 
   check(`[${tag}] Pop-up waits until the page has come in`, (await dialog.count()) === 0);
   await dialog.waitFor({ timeout: 6000 }).catch(() => {});
   check(`[${tag}] Enquiry pop-up opens shortly after the site opens`, await dialog.isVisible());
-  check(`[${tag}] Pop-up holds the enquiry form and a × button`, (await dialog.getByLabel(/Full name/).count()) === 1 && (await dialog.getByLabel(/I am interested in/).count()) === 1 && (await dialog.getByRole("button", { name: "Close" }).isVisible()));
+  check(`[${tag}] Pop-up holds the enquiry form and a × button`, (await dialog.getByRole("radio", { name: "The Square", exact: true }).count()) === 1 && (await dialog.getByRole("radio", { name: "Just exploring", exact: true }).count()) === 1 && (await dialog.getByRole("button", { name: "Close" }).isVisible()));
   check(`[${tag}] Page behind the pop-up does not scroll`, await page.evaluate(() => document.documentElement.style.overflow === "hidden"));
   // Measure once the slide-in has finished.
   await page.waitForFunction(() => document.querySelector(".epop__card")?.getAnimations().every((an) => an.playState !== "running"), null, { timeout: 3000 }).catch(() => {});
@@ -321,11 +353,11 @@ for (const [tag, opts] of [["desktop", { viewport: { width: 1440, height: 900 } 
   check("No pop-up on the contact page (it already is the form)", (await dialog.count()) === 0);
   await page.goto(`${BASE}/projects/the-urban-ranch`, { waitUntil: "networkidle" });
   await dialog.waitFor({ timeout: 8000 });
-  check("On a project page the pop-up starts with that project chosen", (await dialog.getByLabel(/I am interested in/).inputValue()) === "the-urban-ranch");
+  check("On a project page the pop-up starts with that project chosen", (await chosenProject(dialog)) === "the-urban-ranch");
   await page.evaluate(() => localStorage.removeItem("sf-enquiry-popup"));
   await page.goto(`${BASE}/projects/trans-arcade`, { waitUntil: "networkidle" });
   await dialog.waitFor({ timeout: 8000 });
-  check("On Trans Arcade the pop-up starts with Commercial chosen", (await dialog.getByLabel(/I am interested in/).inputValue()) === "commercial");
+  check("On Trans Arcade the pop-up starts with Commercial chosen", (await chosenProject(dialog)) === "commercial" && (await dialog.getByRole("radio", { name: "Commercial", exact: true }).isChecked()));
   await page.goto(`${BASE}/projects/the-urban-ranch`, { waitUntil: "networkidle" });
   await dialog.waitFor({ timeout: 8000 });
   check("WhatsApp message names the project", decodeURIComponent((await page.locator(".fab__btn--wa").getAttribute("href")).split("text=")[1]).includes("The Urban Ranch"));
@@ -339,10 +371,10 @@ for (const [tag, opts] of [["desktop", { viewport: { width: 1440, height: 900 } 
   await page.route("**/api/enquiry", (r) => r.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ ok: false, error: "Something went wrong. Please try again or call us directly." }) }));
   await page.goto(`${BASE}/about`, { waitUntil: "networkidle" });
   await dialog.waitFor({ timeout: 8000 });
+  await answerRequirements(dialog, "The Square");
   await dialog.getByLabel(/Full name/).fill("Popup Tester");
   await dialog.getByLabel(/Mobile number/).fill("9876507777");
   await dialog.getByLabel(/^Email/).fill("popup.tester@example.com");
-  await dialog.getByLabel(/I am interested in/).selectOption("the-square");
   await dialog.getByRole("checkbox", { name: /I agree/ }).check();
   await sleep(2600);
   await dialog.getByRole("button", { name: /Send enquiry/ }).click();
@@ -353,7 +385,7 @@ for (const [tag, opts] of [["desktop", { viewport: { width: 1440, height: 900 } 
   await dialog.getByRole("button", { name: /Send enquiry/ }).click();
   await dialog.getByRole("heading", { name: "Thank you." }).waitFor({ timeout: 10000 });
   const lead = JSON.parse(fs.readFileSync(LEADS, "utf8").trim().split("\n").pop());
-  check("Pop-up enquiry is saved as a lead", leadCount() === before + 1 && lead.source === "popup" && lead.project === "the-square" && lead.name === "Popup Tester", JSON.stringify(lead).slice(0, 160));
+  check("Pop-up enquiry is saved as a lead", leadCount() === before + 1 && lead.source === "popup" && lead.project === "the-square" && lead.name === "Popup Tester" && lead.contactVia === "whatsapp", JSON.stringify(lead).slice(0, 160));
   await dialog.getByRole("button", { name: /Continue to the website/ }).click();
   await sleep(600);
   check("Continue closes the thank-you", (await dialog.count()) === 0);
@@ -384,8 +416,9 @@ for (const [tag, opts] of [["desktop", { viewport: { width: 1440, height: 900 } 
   await heroEnquire.click();
   await page.waitForURL("**/contact?project=the-square");
   await sleep(1200);
-  check("Contact page arrives with the project selected", (await page.locator("select[name=project]").inputValue()) === "the-square");
+  check("Contact page arrives with the project selected", (await chosenProject(page.locator("main"))) === "the-square");
   check("Contact page has no hero banner", (await page.locator("[data-hero]").count()) === 0);
+  await answerRequirements(page.locator("main"));
   await page.locator("main").getByRole("button", { name: /Send enquiry/ }).click();
   check("Client-side validation shows errors", (await page.locator(".field__error").count()) >= 3);
   await page.goto(`${BASE}/projects/the-square`, { waitUntil: "networkidle" });
@@ -578,20 +611,28 @@ for (const [tag, opts] of [["desktop", { viewport: { width: 1440, height: 900 } 
   await page.goto(`${BASE}/contact`, { waitUntil: "networkidle" });
   const main = page.locator("main");
   await sleep(2600);
-  const listed = (await main.getByLabel(/I am interested in/).locator("option:not([disabled])").allTextContents()).join("|");
-  check("Enquiry list: Origin, Urban Ranch, The Square, Challa Elite, Layouts and plots only", listed === "Squarefoot Origin villas|The Urban Ranch|The Square|Challa Elite|Layouts and plots", listed);
+  const listed = (await main.locator('input[name="project"]').evaluateAll((els) => els.map((e) => e.closest("label").innerText.trim()))).join("|");
+  check("Interested project: The Urban Ranch, The Square, Squarefoot Origin only", listed === "The Urban Ranch|The Square|Squarefoot Origin", listed);
+  const asked = (await main.locator("fieldset.choices legend").allInnerTexts()).map((t) => t.replace(/\s*\*\s*$/, "").trim()).join("|");
+  check("Questions asked: project, property, purpose, budget, timeline, interaction", asked.toLowerCase() === "interested project|property preference|purpose of purchase|budget|purchase timeline|preferred interaction", asked);
+  const opts = (name) => main.locator(`input[name="${name}"]`).evaluateAll((els) => els.map((e) => e.closest("label").innerText.trim()).join("|"));
+  check("Choices as supplied", (await opts("propertyType")) === "Ready to move in|Under construction" && (await opts("purpose")) === "Self-use|Investment" && (await opts("budget")) === "₹3.5 – 4 Cr|₹4 – 5 Cr|Above ₹5 Cr" && (await opts("timeline")) === "Immediate|Within 3 months|Within 6 months|Just exploring" && (await opts("contactVia")) === "Phone call|WhatsApp", [await opts("budget"), await opts("timeline")].join(" / "));
+  const leadsAtContact = leadCount();
+  await answerRequirements(main, "The Square");
   await main.getByLabel(/Full name/).fill("Contact Tester");
   await main.getByLabel(/Mobile number/).fill("9123456780");
   await main.getByLabel(/^Email/).fill("contact@example.com");
-  await main.getByLabel(/I am interested in/).selectOption("the-square");
   await main.getByLabel(/Message/).fill("Please call me.");
   await main.locator("label.check").click();
   await main.getByRole("button", { name: /Send enquiry/ }).click();
   await main.getByText("We have received your enquiry").waitFor({ timeout: 10000 });
-  check("Contact form submits with genuine success", true);
+  {
+    const lead = JSON.parse(fs.readFileSync(LEADS, "utf8").trim().split("\n").pop());
+    check("Contact form submits with genuine success, saving the answers", leadCount() === leadsAtContact + 1 && lead.source === "contact-page" && lead.project === "the-square" && lead.budget === "4-5cr" && lead.timeline === "3-months" && lead.propertyType === "under-construction", JSON.stringify(lead).slice(0, 200));
+  }
   await page.goto(`${BASE}/contact?project=trans-elite`, { waitUntil: "networkidle" });
   await sleep(1500);
-  check("Enquire now from the Trans Elite page keeps Trans Elite selected", (await main.getByLabel(/I am interested in/).inputValue()) === "trans-elite");
+  check("Enquire now from the Trans Elite page keeps Trans Elite selected", (await chosenProject(main)) === "trans-elite");
 
   // Every internal link on every page resolves
   const seen = new Set();
